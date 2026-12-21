@@ -137,7 +137,7 @@ environment rather than by the project file:
 
 ```bat
 dcc64 -B -Q -NS"System;System.Win;Data;Datasnap;Web;Soap;Xml;FMX;Vcl;Winapi" ^
-  -U"..\Common;X:\;X:\ObjectData;X:\Render;X:\Render\DrawInterfaceInFMX;X:\h264;X:\h265;X:\mp3;X:\Snappy;X:\IntXLib;X:\Learn;X:\zAI;<RTL Win64 release>" ^
+  -U"..\Common;X:\;X:\ObjectData;X:\Render;X:\Render\DrawInterfaceInFMX;X:\h264;X:\h265;X:\mp3;X:\Snappy;X:\IntXLib;X:\Learn;<RTL Win64 release>" ^
   -I"X:\;X:\Render" ^
   -E"..\Binary" -NU"..\Temp\Win64\Release" _280_Chart_Overview.dpr
 ```

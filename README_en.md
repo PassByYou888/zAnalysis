@@ -6,12 +6,6 @@ Licensed under GPL-3.0 — commercial use, copying and derivative work are not r
 
 **Full algorithm & solutions reference: [docs/ALGORITHMS.md](docs/ALGORITHMS.md) (Chinese, complete, 594 lines) · [docs/ALGORITHMS_en.md](docs/ALGORITHMS_en.md) (English summary).**
 
-## Related projects
-
-- zAI — machine vision and AI: https://github.com/PassByYou888/zAI
-- zVision — pure machine vision: https://github.com/PassByYou888/zVision
-- zAnalysis — data analysis, rendering and statistical learning foundation: https://github.com/PassByYou888/zAnalysis
-
 ## What is in the repository
 
 zAnalysis is organised in five layers — core foundation, rendering engine, statistical learning, industry solutions and runnable demos — with shared source for Delphi and FPC. Platform differences are absorbed by the rendering hosts and a small number of conditional defines.

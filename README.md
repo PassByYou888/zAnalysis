@@ -6,12 +6,6 @@ GPL-3.0 许可，不限制商业使用、拷贝与二次开发（见 [LICENSE](L
 
 **算法与解决方案全景清单：[docs/ALGORITHMS.md](docs/ALGORITHMS.md)（中文全量，580 行）· [docs/ALGORITHMS_en.md](docs/ALGORITHMS_en.md)（English summary）**
 
-## 相关项目
-
-- zAI — 机器视觉与人工智能：https://github.com/PassByYou888/zAI
-- zVision — 纯粹的机器视觉：https://github.com/PassByYou888/zVision
-- zAnalysis — 数据分析、渲染与统计学习基础库：https://github.com/PassByYou888/zAnalysis
-
 ## 仓库里有什么
 
 zAnalysis 按“核心底座—渲染引擎—统计学习—行业方案—可运行示例”五层组织，源码保持 Delphi 与 FPC 双编译器兼容，平台差异由渲染宿主与少量条件编译吸收。

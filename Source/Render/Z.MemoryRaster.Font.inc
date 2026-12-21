@@ -243,8 +243,7 @@ end;
 
   Both steps are pure sampling math on the existing alpha atlas - nothing is
   re-rasterized from a system font at run time, so the output is identical on
-  Windows, macOS, Linux, FreeBSD, ARM and LoongArch.  The baked atlas from
-  X:\zAI\FontBuild stays the only glyph source.
+  Windows, macOS, Linux, FreeBSD, ARM and LoongArch.  The baked atlas stays the only glyph source.
 --------------------------------------------------------------------------- }
 
 const
