@@ -34,7 +34,7 @@ tests\out\build*.txt              build logs
 
 * Lazarus 4.8 / FPC 3.2.2 x86_64-win64 installed at `<Lazarus>` (the toolchain
   paths are hard-coded in `build.ps1`; adjust them if your layout differs).
-* The Z repository in `<core-lib>` (`\\fileserver\CoreLibrary`).  The `.lpi`
+* The Z repository in `<core-lib>` (`<core-lib>`).  The `.lpi`
   contains only relative unit paths (`..\src`, `..\..\..` etc.).
 * `LazOpenGLContext` sources under `<Lazarus>\components\opengl`.
 * `tests\lib` must exist before the first lazbuild run.  The checked-in
@@ -43,9 +43,9 @@ tests\out\build*.txt              build logs
   1.1 and was verified on `GDI Generic` (software rasterizer).
 
 FPC 3.2.2 cannot resolve Z units through the mapped share root `<core-lib>` or through
-`\\fileserver\CoreLibrary`, although both paths are readable.  Build through
+`<core-lib>`, although both paths are readable.  Build through
 `<core-lib>` (the server's local path) or through
-`\\fileserver\CoreLibrary`.
+`<core-lib>`.
 
 ## Build
 
@@ -379,7 +379,7 @@ development switch into `tests\out\ui_scene_0..5.png`:
    but it can produce empty ellipses in code that uses the raster primitive.
 
 5. **Build tooling:** FPC 3.2.2 cannot resolve units through `<core-lib>` or
-   `\\fileserver\CoreLibrary`; use `\\fileserver\CoreLibrary` or `<core-lib>`.
+   `<core-lib>`; use `<core-lib>` or `<core-lib>`.
    Mixing unit-only and program builds in one `.ppu` folder triggers
    `Internal error 200510011`; separate output directories avoid it.
 
