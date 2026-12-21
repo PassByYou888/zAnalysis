@@ -209,7 +209,7 @@ A'   = A
 
 ```pascal
 // 反预乘：RGB = RGB * 255 / A（A>0）
-procedure Unpremultiply(R: TMRaster);
+procedure Unpremultiply(<repos> TMRaster);
 var i: Integer; p: PRColorEntry;
 begin
   R.ReadyBits;

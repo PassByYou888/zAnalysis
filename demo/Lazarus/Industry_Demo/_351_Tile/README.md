@@ -4,7 +4,7 @@
 
 ![_351_Tile — a tiled wall: how much of it is joint, and how strong the perspective is](screenshot.jpg)
 
-a tiled wall: how much of it is joint, and how strong the perspective is. Ported from S:\Industry_Demo\_351_Tile\_351_TileScene.pas (VCL).
+a tiled wall: how much of it is joint, and how strong the perspective is. Ported from `<demos>`\Industry_Demo\_351_Tile\_351_TileScene.pas (VCL).
 
 - 源码入口：`_351_Tile.lpr`
 - 套件索引：[Industry_Demo 总索引](../README.md)

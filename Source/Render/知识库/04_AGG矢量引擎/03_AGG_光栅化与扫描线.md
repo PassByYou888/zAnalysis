@@ -1,7 +1,7 @@
 > **定位**：本册讲 AGG 把「已扁平化的多边形边」变成「逐行覆盖率」的全过程：24.8 定点坐标、单元格（cell）的 Cover/Area 双累加、扫描线生成、非零/奇偶填充、gamma 表、裁剪、扫描线容器与序列化、复合光栅化器、布尔运算。  
 > **承诺**：读完本篇，不需要打开 `Z.Agg.RasterizerCellsAA.pas`、`Z.Agg.RasterizerScanlineAA.pas`、`Z.Agg.Scanline*.pas`、`Z.Agg.RasterizerCompoundAA.pas` 也能正确接入或替换这一层。  
 > **制图约定**：只使用 Mermaid。  
-> **版本**：依据 `X:\Render` 当前源码；行号为本知识库编写时的实际位置。
+> **版本**：依据 `<core-lib>\Render` 当前源码；行号为本知识库编写时的实际位置。
 
 ---
 

@@ -513,11 +513,11 @@ scriptchart mode=screen
 
 ## 16. 自己动手验证
 
-`X:\Render\ScriptChart_test` 是这套语法的回归测试床：
+`<core-lib>\Render\ScriptChart_test` 是这套语法的回归测试床：
 
 ```powershell
-cd X:\Render\ScriptChart_test
-$ps = 'C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe'
+cd <core-lib>\Render\ScriptChart_test
+$ps = '<Windows>\System32\WindowsPowerShell\v1.0\powershell.exe'
 & $ps -NoProfile -ExecutionPolicy Bypass -File .\build.ps1                  # FPC 全量 + Delphi 门禁
 & $ps -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -SkipDelphi -SkipBaseline -Only parse
 .\bin\DemoRender.exe --script data\order_flow.sc --out out\order_flow.png --dump

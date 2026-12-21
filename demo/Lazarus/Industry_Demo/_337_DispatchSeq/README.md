@@ -1,10 +1,10 @@
-# _337_DispatchSeq · dispatch sequence (port of S:\Industry_Demo\_337_DispatchSeq)
+# _337_DispatchSeq · dispatch sequence (port of `<demos>`\Industry_Demo\_337_DispatchSeq)
 
 **套件**：`Industry_Demo`　**平台**：Lazarus / FPC / Lazarus　**编号**：337　**类型**：FPC / Lazarus
 
-![_337_DispatchSeq — dispatch sequence (port of S:\Industry_Demo\_337_DispatchSeq)](screenshot.jpg)
+![_337_DispatchSeq — dispatch sequence (port of `<demos>`\Industry_Demo\_337_DispatchSeq)](screenshot.jpg)
 
-dispatch sequence (port of S:\Industry_Demo\_337_DispatchSeq).
+dispatch sequence (port of `<demos>`\Industry_Demo\_337_DispatchSeq).
 
 - 源码入口：`_337_DispatchSeq.lpr`
 - 套件索引：[Industry_Demo 总索引](../README.md)

@@ -410,7 +410,7 @@ class function CheckStream(stream: TCore_Stream; Cipher_: IZDB2_Cipher; Check_Fa
 - **临时打开流，不改变原流位置**。
 - `Check_Fault_Shutdown_=True` 时额外检查 `Fault_Shutdown`。
 - **例外：全零头的新空间**。`Open` 会把"头部全零 + 全文无链"当作从未发布过的新空间接管（`Adopted_Empty=True`），此时 `Fault_Shutdown` 为 True 只是因为第一次检查点还要写头，并没有丢失任何东西。`CheckStream` 因此写成 `Result and ((not Fault_Shutdown) or Adopted_Empty)` —— 否则一个刚建好、还没落过检查点的表在 `CheckStream(.., True)` 眼里就是"损坏"，调用方会把它删掉并从备份还原。**"全零头且无链"≠"上次没干净关闭"**，这两种状态现在由不同的字段区分。
-  - 实测（`C:\Temp\zdb2libfix_evidence2\check\`）：全零头无链 → `Adopted_Empty=True`、`CheckStream(.., True)=True`；头部被抹零但链还在 → `Adopted_Empty=False`、`CheckStream(.., True)=False`（该拒的仍然拒）；干净库、刚建未写、空文件、短文件、乱码头五类各自的结果都符合预期，17 项断言全过。
+  - 实测（`<temp>\zdb2libfix_evidence2\check\`）：全零头无链 → `Adopted_Empty=True`、`CheckStream(.., True)=True`；头部被抹零但链还在 → `Adopted_Empty=False`、`CheckStream(.., True)=False`（该拒的仍然拒）；干净库、刚建未写、空文件、短文件、乱码头五类各自的结果都符合预期，17 项断言全过。
 
 #### `Open`
 ```mermaid

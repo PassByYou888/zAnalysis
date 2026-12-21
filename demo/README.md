@@ -12,7 +12,7 @@
 
 每台 demo 目录内的 `README.md` 写明编号、套件、平台、用途说明、源码入口与编译命令，并嵌入同目录的 `screenshot.jpg`。套件级的 `README.md` 给出该套全部 demo 的索引和一句话说明。原先随 Chart_Demo 附带的 17 篇说明文档保留为各目录下的 `NOTES.md`，从对应 `README.md` 链接。
 
-截图来自 S:/Q: 两个源目录的 `Binary/` 运行截屏；缺失的 Render UI 截图由可执行程序运行时自动捕获，少量 Delphi 行业 demo 的截图取自同编号 Lazarus 同源构建，均在对应 `README.md` 中注明。截图统一压缩为宽 720 px 的 JPEG，既保留可读性，也避免仓库体积膨胀。
+截图来自 `<demos>`/Q: 两个源目录的 `Binary/` 运行截屏；缺失的 Render UI 截图由可执行程序运行时自动捕获，少量 Delphi 行业 demo 的截图取自同编号 Lazarus 同源构建，均在对应 `README.md` 中注明。截图统一压缩为宽 720 px 的 JPEG，既保留可读性，也避免仓库体积膨胀。
 
 ## 用 PascalMake 生成工程与编译
 

@@ -4,7 +4,7 @@
 
 ![_352_Steel — one pain point, three routes](screenshot.jpg)
 
-one pain point, three routes. Ported from S:\Industry_Demo\_352_Steel\_352_SteelScene.pas (VCL).
+one pain point, three routes. Ported from `<demos>`\Industry_Demo\_352_Steel\_352_SteelScene.pas (VCL).
 
 - 源码入口：`_352_Steel.lpr`
 - 套件索引：[Industry_Demo 总索引](../README.md)

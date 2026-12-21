@@ -5,10 +5,10 @@ virtualised list, drawn by the engine's own primitives and by nothing else.
 
 The units live **in this folder, next to `Z.DrawEngine.pas`, with no subdirectory** — the same
 layout the engine already uses for `Z.DrawEngine.Chart.*` and `Z.DrawEngine.Coord3D.*`. The
-standalone development copy they were written in is `Q:\ZUI`; the two trees carry identical files.
+standalone development copy they were written in is `<demos>\ZUI`; the two trees carry identical files.
 
 Nothing outside this unit family was changed. `Z.DrawEngine.pas` is untouched, which is why the
-100+ existing projects are unaffected: a project that adds `X:\Render` to its unit path (as every
+100+ existing projects are unaffected: a project that adds `<core-lib>\Render` to its unit path (as every
 Z.DrawEngine host already does) and never writes `uses Z.DrawEngine.UI.*` sees exactly the pixels it
 saw before. The layer is pure addition — no engine unit, no existing demo, no shared include.
 
@@ -137,7 +137,7 @@ symptom is a demo that paints fine, still takes the keyboard, and ignores every 
 ## Verification
 
 All three suites are compiled straight from **this** folder (engine and UI units both taken from
-`X:\Render`, so the merge is what is being measured, not the development copy):
+`<core-lib>\Render`, so the merge is what is being measured, not the development copy):
 
 | suite | scope | result |
 | --- | --- | --- |
@@ -150,11 +150,11 @@ enough. The build line used here:
 
 ```
 fpc -Mdelphi -FuX:\Render -FuX:\h264 -FuX:\LingoFuse\pascal\ZNetV2\source -FuC:\swtest\dual\srcroot \
-    -FUC:\swtest\d60\rd1 -oC:\swtest\d60\probe_r.exe Q:\ZUI\demos\ui_probe\ui_probe.lpr
+    -FUC:\swtest\d60\rd1 -oC:\swtest\d60\probe_r.exe <demos>\ZUI\demos\ui_probe\ui_probe.lpr
 ```
 
-`X:\h264` is not optional: pointing the path at `X:\Render` makes the compiler take
-`X:\Render\Z.MemoryRaster.pas` (instead of a prebuilt copy elsewhere), and that unit needs
+`<core-lib>\h264` is not optional: pointing the path at `<core-lib>\Render` makes the compiler take
+`<core-lib>\Render\Z.MemoryRaster.pas` (instead of a prebuilt copy elsewhere), and that unit needs
 `Z.h264.Common`. Every other Z.DrawEngine host in the tree carries the same folder.
 
 Frames re-shot from the merged tree (`ui_shell.exe --shot|--shotbar|--shotcombo`) are pixel
@@ -249,13 +249,13 @@ so on those two backends a pushed clip is tracked and ignored.
 Measured (900x560 shell frame, clip `0,0,900,280` and `0,0,450,560`): both backends change pixels
 only on the far side of the requested edge - the diff box starts at row 280 for one and column 450
 for the other - and nothing inside the clip moves, i.e. the cut is exact and no fragment leaks
-across. The software side is covered by 36 assertions in `C:\swtest\d61\clipcmp.lpr`
+across. The software side is covered by 36 assertions in `<workspace>\d61\clipcmp.lpr`
 (stack arithmetic, four-edge cuts, pop restore, picture trim with a two-colour texture).
 
 
 Design notes, the P0-P9 behaviour tables, the backend parity measurements and the build traps are in
-`Q:\ZUI\README.md`. The architecture chapter for the knowledge base is
-`X:\Render\知识库\07_UI体系.md`.
+`<demos>\ZUI\README.md`. The architecture chapter for the knowledge base is
+`<core-lib>\Render\知识库\07_UI体系.md`.
 
 ## Painting under the tree: TUIScene.Opaque
 
@@ -266,19 +266,19 @@ the same frame. `Opaque` is that fill behind a switch:
 * `Opaque := True` is the default and keeps the released behaviour byte for byte - every existing
   page draws exactly what it drew before;
 * `Opaque := False` leaves the surface alone, so the tree is composited onto whatever the host put
-  there. The six pages 326..331 in `Q:\Render_Demo` use it for their grid and their clip artwork.
+  there. The six pages 326..331 in `<demos>\Render_Demo` use it for their grid and their clip artwork.
 
 A host that turns it off owns the background: its `PaintBackdrop` must fill the surface (with
 `Theme.FormBg` if it wants the old look) before it draws anything else, otherwise the frame shows
 whatever the previous frame left there.
 
-Verified by `C:\swtest\d63\ot\opaquetest.exe`: with a green backdrop under the scene, the default
+Verified by `<workspace>\d63\ot\opaquetest.exe`: with a green backdrop under the scene, the default
 route leaves `(10,13,18)` at the centre - the theme's FormBg, i.e. the backdrop was overwritten -
 and `Opaque := False` leaves `(0,255,0)`, i.e. the backdrop survived.
 
 ## Driving a page from the command line
 
-The demo host in `Q:\Render_Demo\Common\ZUIDemo.Host.pas` takes
+The demo host in `<demos>\Render_Demo\Common\ZUIDemo.Host.pas` takes
 
 `
 page.exe --shot out.png --script "down 114,126;move 114,126;up 114,126"
@@ -402,7 +402,7 @@ Both issues that were open in the morning are now closed; the evidence is in the
    `ZUI_IME_TRACE` is set. The one thing a machine cannot prove is how a *particular* IME draws its
    list - that needs a human at the keyboard with 微软拼音 or an equivalent.
 
-Still true, and not a defect: an empty directory on an SMB share (`S:\render_demo\Temp`) cannot be
+Still true, and not a defect: an empty directory on an SMB share (`<demos>\render_demo\Temp`) cannot be
 removed programmatically, only renamed or moved.
 
 ## Limits the six UI pages exposed (open, by design)
@@ -419,6 +419,6 @@ removed programmatically, only renamed or moved.
    That is what page 331 shows on purpose.
 ## Where the old copy went
 
-The layer was first merged as a subdirectory `X:\Render\UI` with `Z.UI.*` unit names. It now lives
+The layer was first merged as a subdirectory `<core-lib>\Render\UI` with `Z.UI.*` unit names. It now lives
 here as `Z.DrawEngine.UI.*`; the retired directory was **renamed, not deleted**, to
-`X:\Render\UI_merged_into_Render_20261212` and holds the previous `Z.UI.*` snapshots for reference.
+`<core-lib>\Render\UI_merged_into_Render_20261212` and holds the previous `Z.UI.*` snapshots for reference.

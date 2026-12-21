@@ -334,7 +334,7 @@ var
   eng: TRasterSerialized;
   r: TMRaster;
 begin
-  eng := TRasterSerialized.Create_To_Directory('D:\cache', 'thumb_');
+  eng := TRasterSerialized.Create_To_Directory('<workspace>', 'thumb_');
   try
     r := NewRasterFromFile('big.png');
     eng.Write(r);                 // 像素落盘，r.FBits 被释放

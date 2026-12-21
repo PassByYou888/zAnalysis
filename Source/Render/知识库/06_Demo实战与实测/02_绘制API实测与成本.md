@@ -56,7 +56,7 @@
 `TChart` 单序列不画线（见坑表 #3），所以 316 之后所有图一律自绘。可复制的骨架：
 
 ```pascal
-procedure DrawProfile(D: TDrawEngine; const Rc: TDERect);
+procedure DrawProfile(<workspace> TDrawEngine; const Rc: TDERect);
 var
   Box, Plot: TDERect;
   K, Mark: Integer;

@@ -32,25 +32,25 @@ tests\out\build*.txt              build logs
 
 ## Requirements
 
-* Lazarus 4.8 / FPC 3.2.2 x86_64-win64 installed at `C:\lazarus` (the toolchain
+* Lazarus 4.8 / FPC 3.2.2 x86_64-win64 installed at `<Lazarus>` (the toolchain
   paths are hard-coded in `build.ps1`; adjust them if your layout differs).
-* The Z repository in `D:\CoreLibrary` (`\\hpc888\CoreLibrary`).  The `.lpi`
+* The Z repository in `<core-lib>` (`\\fileserver\CoreLibrary`).  The `.lpi`
   contains only relative unit paths (`..\src`, `..\..\..` etc.).
-* `LazOpenGLContext` sources under `C:\lazarus\components\opengl`.
+* `LazOpenGLContext` sources under `<Lazarus>\components\opengl`.
 * `tests\lib` must exist before the first lazbuild run.  The checked-in
   `tests\lib\readme.txt` keeps the directory present.
 * Windows without a GPU driver works too: the implementation targets OpenGL
   1.1 and was verified on `GDI Generic` (software rasterizer).
 
-FPC 3.2.2 cannot resolve Z units through the mapped share root `X:\` or through
-`\\hpc888\CoreLibrary`, although both paths are readable.  Build through
-`D:\CoreLibrary` (the server's local path) or through
-`\\hpc888\d$\CoreLibrary`.
+FPC 3.2.2 cannot resolve Z units through the mapped share root `<core-lib>` or through
+`\\fileserver\CoreLibrary`, although both paths are readable.  Build through
+`<core-lib>` (the server's local path) or through
+`\\fileserver\CoreLibrary`.
 
 ## Build
 
 ```powershell
-& D:\CoreLibrary\Render\LCL_Opengl\build.ps1 -Clean -Target test
+& <core-lib>\Render\LCL_Opengl\build.ps1 -Clean -Target test
 ```
 
 `-Target unit` performs a compile-only check of the backend with plain FPC.
@@ -68,7 +68,7 @@ Two build facts must not be simplified away:
 ## Run
 
 ```powershell
-& D:\CoreLibrary\Render\LCL_Opengl\tests\bin\opengl_test.exe
+& <core-lib>\Render\LCL_Opengl\tests\bin\opengl_test.exe
 ```
 
 That is the **interactive demo** and it does not close by itself.  The window
@@ -89,7 +89,7 @@ and the total number of backend draw calls since startup.
 Unattended use is still supported:
 
 ```powershell
-& D:\CoreLibrary\Render\LCL_Opengl\tests\bin\opengl_test.exe --auto
+& <core-lib>\Render\LCL_Opengl\tests\bin\opengl_test.exe --auto
 # checks=80 failures=0, RESULT: PASS, exit code 0
 ```
 
@@ -97,7 +97,7 @@ The development-only scene capture switch opens the real interactive form,
 renders the requested scene, saves one PNG and closes:
 
 ```powershell
-& .\tests\bin\opengl_test.exe --scene=1 --shot=D:\CoreLibrary\Render\LCL_Opengl\tests\out\ui_scene_1.png
+& .\tests\bin\opengl_test.exe --scene=1 --shot=<core-lib>\Render\LCL_Opengl\tests\out\ui_scene_1.png
 ```
 
 Without `--scene` / `--shot`, the executable never takes an automatic close
@@ -105,7 +105,7 @@ path.
 
 ## How to use in an application
 
-Add `D:\CoreLibrary\Render\LCL_Opengl\src` to the project's unit path and:
+Add `<core-lib>\Render\LCL_Opengl\src` to the project's unit path and:
 
 ```pascal
 uses
@@ -373,13 +373,13 @@ development switch into `tests\out\ui_scene_0..5.png`:
    calls the same `FMemory.LineF(..., True)` as `DrawLine`; the last parameter
    is not a dash flag.  The FMX backend and this OpenGL backend draw real dashes.
 
-4. **`TMRaster.FillEllipse(R: TRectV2)` calls `DrawEllipse`.**  Around line 3495
+4. **`TMRaster.FillEllipse(<repos> TRectV2)` calls `DrawEllipse`.**  Around line 3495
    in `Z.MemoryRaster.RasterClass.inc`, the overload fills with the outline
    routine instead of the fill routine.  Not exercised by this OpenGL backend,
    but it can produce empty ellipses in code that uses the raster primitive.
 
-5. **Build tooling:** FPC 3.2.2 cannot resolve units through `X:\` or
-   `\\hpc888\CoreLibrary`; use `\\hpc888\d$\CoreLibrary` or `D:\CoreLibrary`.
+5. **Build tooling:** FPC 3.2.2 cannot resolve units through `<core-lib>` or
+   `\\fileserver\CoreLibrary`; use `\\fileserver\CoreLibrary` or `<core-lib>`.
    Mixing unit-only and program builds in one `.ppu` folder triggers
    `Internal error 200510011`; separate output directories avoid it.
 
@@ -410,7 +410,7 @@ Install it once:
    `.lfm` files that contain it open in the designer.
 
 Relative search paths in the package (`..` and `..\..`) point at
-`X:\Render` and `X:\`, so the package resolves the Z units without absolute
+`<core-lib>\Render` and `<core-lib>`, so the package resolves the Z units without absolute
 paths as long as it stays in this directory.
 
 Note: the IDE has to be rebuilt after installing, and the shipped
@@ -430,7 +430,7 @@ unstripped executable (300+ MB); strip it afterwards with
 The compiler records the name `.\Z.MD5_64.obj` inside `Z.MD5.ppu`; when a
 program is linked later from a cached `.ppu`, the linker resolves that name
 through the **unit search path**, so it only finds the object while the
-directory that holds it (`X:\`, i.e. `C:\zc\rootlink`) is reachable.  If that
+directory that holds it (`<core-lib>`, i.e. `<workspace>\rootlink`) is reachable.  If that
 drive is temporarily unavailable, the IDE rebuild stops with:
 
 ```
@@ -440,12 +440,12 @@ Error: Can't open object file: .\Z.MD5_64.obj
 
 Because this package's output directory is on the compiler's unit path, the
 two objects are kept next to the `.ppu` as a fallback — they are what makes the
-IDE rebuild independent of `X:\`.  Do not delete them:
+IDE rebuild independent of `<core-lib>`.  Do not delete them:
 
 * `lib\<cpu>-<os>\<widgetset>\Z.MD5_32.obj`
 * `lib\<cpu>-<os>\<widgetset>\Z.MD5_64.obj`
 
-If the output directory is wiped, copy them back from `X:\` before the next IDE
+If the output directory is wiped, copy them back from `<core-lib>` before the next IDE
 rebuild.  The proper library-side fix is to stop depending on an external
 object at link time (inline the transform as an `asm` block inside the unit, or
 have the unit copy its objects into the output directory), because as long as

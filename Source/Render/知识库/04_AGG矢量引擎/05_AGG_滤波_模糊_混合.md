@@ -1,7 +1,7 @@
 > **定位**：本册讲 AGG 的五类“后处理/辅助”能力：图像滤波核（`TAggImageFilter*`）、整体模糊（`TAggStackBlur` / `TAggRecursiveBlur`）、Gamma LUT（`TAggGammaLUT`）、Alpha 遮罩（`TAggAlphaMask*` + 像素格式适配器）、图案滤波与渐变 LUT。  
 > **承诺**：读完本篇，不需要打开 `Z.Agg.ImageFilters.pas`、`Z.Agg.Blur.pas`、`Z.Agg.GammaLUT.pas`、`Z.Agg.AlphaMaskUnpacked8.pas`、`Z.Agg.PixelFormatAlphaMaskAdaptor.pas`、`Z.Agg.PatternFiltersRgba.pas`、`Z.Agg.GradientLut.pas` 也能正确选核、调半径、接遮罩、建渐变。  
 > **制图约定**：只使用 Mermaid。  
-> **版本**：依据 `X:\Render` 当前源码；行号为编写时实际位置。
+> **版本**：依据 `<core-lib>\Render` 当前源码；行号为编写时实际位置。
 
 ---
 

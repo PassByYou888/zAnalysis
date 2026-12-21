@@ -4,7 +4,7 @@
 
 ![_393_new_llmplan — 393 new llmplan - rebuilt from the surviving V](screenshot.jpg)
 
-393 new llmplan - rebuilt from the surviving V:\_393_LlmPlan demo.
+393 new llmplan - rebuilt from the surviving `<demos>`\_393_LlmPlan demo.
 
 - 源码入口：`_393_NewLlmPlan.dpr`
 - 套件索引：[Industry_Demo 总索引](../README.md)

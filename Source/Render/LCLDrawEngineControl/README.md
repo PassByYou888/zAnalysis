@@ -44,7 +44,7 @@ The test verifies the raster buffer, `TBitmap` copy, `TCustomControl` canvas pat
 
 ## ZBase prerequisite
 
-`..\ZBase` is a source mirror of the Z base units from `X:\`. FPC 3.2.2 does not resolve `-FuX:\` as a unit search path on this machine, so the package and test build against `..\ZBase` instead. `ZBase` contains the upstream `.pas`, `.inc`, and `Z.MD5_64.obj` files. Refresh it whenever the Z base sources change.
+`..\ZBase` is a source mirror of the Z base units from `<core-lib>`. FPC 3.2.2 does not resolve `-FuX:\` as a unit search path on this machine, so the package and test build against `..\ZBase` instead. `ZBase` contains the upstream `.pas`, `.inc`, and `Z.MD5_64.obj` files. Refresh it whenever the Z base sources change.
 
 The package also expects `..\Z.DrawEngine.pas`, `..\Z.MemoryRaster.pas`, and `..\..\h264`.
 

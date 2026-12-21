@@ -4,7 +4,7 @@
 
 ![_298_Industry_VisionGauge — machine-vision gauge](screenshot.jpg)
 
-machine-vision gauge. FPC/LCL port of S:\Industry_Demo\_298_Industry_VisionGauge\_298_VisionGaugeScene.pas.
+machine-vision gauge. FPC/LCL port of `<demos>`\Industry_Demo\_298_Industry_VisionGauge\_298_VisionGaugeScene.pas.
 
 - 源码入口：`_298_Industry_VisionGauge.lpr`
 - 套件索引：[Industry_Demo 总索引](../README.md)

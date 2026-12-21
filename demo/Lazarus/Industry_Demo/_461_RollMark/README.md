@@ -4,7 +4,7 @@
 
 ![_461_RollMark — which guide roller printed the marks on the web](screenshot.jpg)
 
-which guide roller printed the marks on the web. Ported verbatim from S:\Industry_Demo\_461_RollMark\_461_RollScene.pas (VCL); nothing in here was tied to VCL, so only the uses clause changed: IndustryDemo.Files was carried but never called, and it is dropped here.
+which guide roller printed the marks on the web. Ported verbatim from `<demos>`\Industry_Demo\_461_RollMark\_461_RollScene.pas (VCL); nothing in here was tied to VCL, so only the uses clause changed: IndustryDemo.Files was carried but never called, and it is dropped here.
 
 - 源码入口：`_461_RollMark.lpr`
 - 套件索引：[Industry_Demo 总索引](../README.md)

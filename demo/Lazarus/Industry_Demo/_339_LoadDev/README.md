@@ -1,10 +1,10 @@
-# _339_LoadDev · seven days of load forecast, five causes each, and a net number that hides the size of the problem (port of S:\Industry_Demo\_339_LoadDev)
+# _339_LoadDev · seven days of load forecast, five causes each, and a net number that hides the size of the problem (port of `<demos>`\Industry_Demo\_339_LoadDev)
 
 **套件**：`Industry_Demo`　**平台**：Lazarus / FPC / Lazarus　**编号**：339　**类型**：FPC / Lazarus
 
-![_339_LoadDev — seven days of load forecast, five causes each, and a net number that hides the size of the problem (port of S:\Industry_Demo\_339_LoadDev)](screenshot.jpg)
+![_339_LoadDev — seven days of load forecast, five causes each, and a net number that hides the size of the problem (port of `<demos>`\Industry_Demo\_339_LoadDev)](screenshot.jpg)
 
-seven days of load forecast, five causes each, and a net number that hides the size of the problem (port of S:\Industry_Demo\_339_LoadDev).
+seven days of load forecast, five causes each, and a net number that hides the size of the problem (port of `<demos>`\Industry_Demo\_339_LoadDev).
 
 - 源码入口：`_339_LoadDev.lpr`
 - 套件索引：[Industry_Demo 总索引](../README.md)

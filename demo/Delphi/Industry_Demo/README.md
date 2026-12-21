@@ -600,7 +600,7 @@ pmmake pmmake.pms --build --mode=Release
 
 ### 393 · 393 new llmplan - rebuilt from the surviving V
 
-`_393_new_llmplan` — 393 new llmplan - rebuilt from the surviving V:\_393_LlmPlan demo.
+`_393_new_llmplan` — 393 new llmplan - rebuilt from the surviving `<demos>`\_393_LlmPlan demo.
 
 [查看说明与截图](_393_new_llmplan/README.md)
 

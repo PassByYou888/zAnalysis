@@ -1,10 +1,10 @@
-# _338_LabTrend · a lab series and the band that hides it (port of S:\Industry_Demo\_338_LabTrend)
+# _338_LabTrend · a lab series and the band that hides it (port of `<demos>`\Industry_Demo\_338_LabTrend)
 
 **套件**：`Industry_Demo`　**平台**：Lazarus / FPC / Lazarus　**编号**：338　**类型**：FPC / Lazarus
 
-![_338_LabTrend — a lab series and the band that hides it (port of S:\Industry_Demo\_338_LabTrend)](screenshot.jpg)
+![_338_LabTrend — a lab series and the band that hides it (port of `<demos>`\Industry_Demo\_338_LabTrend)](screenshot.jpg)
 
-a lab series and the band that hides it (port of S:\Industry_Demo\_338_LabTrend).
+a lab series and the band that hides it (port of `<demos>`\Industry_Demo\_338_LabTrend).
 
 - 源码入口：`_338_LabTrend.lpr`
 - 套件索引：[Industry_Demo 总索引](../README.md)

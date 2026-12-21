@@ -150,7 +150,7 @@ The `demo/` tree contains five runnable suites: 866 demos in total, 427 for Delp
 - **Industry_Demo** (Delphi 187 / Lazarus 187): 79 `Z.Industry.*` units exercised by 187 industry scenarios.
 - **Total**: 427 Delphi demos and 439 Lazarus demos, 866 in all.
 
-These six suites are every demo under `X:\Demos` and `X:\Demo_FPC` that depends only on zAnalysis units. Other folders there belong to Sam3, laya, ffmpeg, ZNet, Nav, NLP, the script engine, networking and standalone media libraries and are intentionally not included. Build outputs (`Binary/`, `Binary/`, `Temp/`, `units/`, `__history/`) are excluded. Screenshots are compressed to 720 px wide JPEG; Delphi and Lazarus use their own captures, with a few missing captures generated at runtime or borrowed from the same-numbered sibling build and noted in the matching `README.md`.
+These six suites are every demo under `<core-lib>\Demos` and `<core-lib>\Demo_FPC` that depends only on zAnalysis units. Other folders there belong to Sam3, laya, ffmpeg, ZNet, Nav, NLP, the script engine, networking and standalone media libraries and are intentionally not included. Build outputs (`Binary/`, `Binary/`, `Temp/`, `units/`, `__history/`) are excluded. Screenshots are compressed to 720 px wide JPEG; Delphi and Lazarus use their own captures, with a few missing captures generated at runtime or borrowed from the same-numbered sibling build and noted in the matching `README.md`.
 
 ## 14. Platforms & build
 

@@ -78,7 +78,7 @@ Every page reports `0 warning(s)` except 13, which is the point of that page.
 
 ## Flow script (diagram dialect)
 
-`X:\Render\Z.DrawEngine.ScriptChart.pas` holds the authoritative list; the short
+`<core-lib>\Render\Z.DrawEngine.ScriptChart.pas` holds the authoritative list; the short
 form is one statement per line:
 
 ```

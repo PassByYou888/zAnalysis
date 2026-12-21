@@ -536,7 +536,7 @@ AGG 2.4 的完整 Pascal 移植并做 Z 系改造。核心组成：路径存储�
 
 说明：
 
-- 以上 5 套为 `X:\Demos`（原 S: 盘，Delphi）与 `X:\Demo_FPC`（原 Q: 盘，Lazarus）中只依赖 zAnalysis 自身单元的全部示例工程；两个源目录里其余属于 Sam3、laya、ffmpeg、ZNet、Nav、NLP、脚本引擎、网络与独立媒体库的示例不依赖本仓库，因此未收入。
+- 以上 5 套为 `<core-lib>\Demos`（原 `<demos>` 盘，Delphi）与 `<core-lib>\Demo_FPC`（原 `<demos>` 盘，Lazarus）中只依赖 zAnalysis 自身单元的全部示例工程；两个源目录里其余属于 Sam3、laya、ffmpeg、ZNet、Nav、NLP、脚本引擎、网络与独立媒体库的示例不依赖本仓库，因此未收入。
 - 仓库只收源码与文档兼截图，不含 `Binary/`、`binary/`、`Temp/`、`units/`、`__history/` 等构建产物。
 - 每台 demo 的用途、源码入口与编译方式见该目录的 `README.md`；套件索引见 `demo/Delphi/<Suite>/README.md` 与 `demo/Lazarus/<Suite>/README.md`；`Chart_Demo` 的 17 篇详细笔记以 `NOTES.md` 保留在各台目录。
 - 截图统一压缩为宽 720 px 的 JPEG；Delphi 与 Lazarus 分别使用各自构建的运行截图，少量缺失条目由程序运行时自动捕获或以同编号同源构建补齐，并在对应 `README.md` 中注明。

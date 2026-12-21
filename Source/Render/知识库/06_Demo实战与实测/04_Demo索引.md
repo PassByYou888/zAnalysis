@@ -1,7 +1,7 @@
 # Demo 索引 · 105 台
 
 > **定位**：按编号查“这台在讲什么、算法关键词是什么、报告主题叫什么”。标题取自各台 `…Frm.pas` 里的 `Meta.Title`，不是手抄。
-> **用法**：想学某个技术，先在表里找到关键词，再打开 `S:\Render_Demo\_NNN_Name\` 读场景类的 `Render`；想跑起来看，用 `Run-Demo.ps1 -Demo _NNN_Name`。
+> **用法**：想学某个技术，先在表里找到关键词，再打开 `<demos>\Render_Demo\_NNN_Name\` 读场景类的 `Render`；想跑起来看，用 `Run-Demo.ps1 -Demo _NNN_Name`。
 
 ## A. 基础命令与视觉速写（217–258）
 

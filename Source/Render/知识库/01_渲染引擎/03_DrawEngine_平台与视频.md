@@ -1,7 +1,7 @@
 > **定位**：本册讲 DrawEngine 的“后端实现与工具”。同一套 `TDrawEngine` 命令，在 Raster/VCL/FMX 三个后端上落到不同的画布；本册还覆盖 H264/Y4M 录制、FMX 字符图集、PictureViewer、BoxListTool。  
 > **承诺**：读完本册，不需要读 `Z.DrawEngine.Raster/VCL/FMX/H264/Y4M` 的具体实现，也能选对后端、正确绑定画布、导出视频、嵌入查看器。  
 > **制图约定**：只使用 Mermaid。  
-> **版本**：依据 `X:\Render` 当前源码；行号为编写时实际位置。
+> **版本**：依据 `<core-lib>\Render` 当前源码；行号为编写时实际位置。
 
 ---
 

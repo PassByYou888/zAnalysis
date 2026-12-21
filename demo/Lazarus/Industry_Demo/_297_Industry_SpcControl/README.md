@@ -4,7 +4,7 @@
 
 ![_297_Industry_SpcControl — industry SPC control room](screenshot.jpg)
 
-industry SPC control room. FPC/LCL port of S:\Industry_Demo\_297_Industry_SpcControl\_297_SpcControlScene.pas.
+industry SPC control room. FPC/LCL port of `<demos>`\Industry_Demo\_297_Industry_SpcControl\_297_SpcControlScene.pas.
 
 - 源码入口：`_297_Industry_SpcControl.lpr`
 - 套件索引：[Industry_Demo 总索引](../README.md)

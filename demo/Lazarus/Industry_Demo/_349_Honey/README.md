@@ -4,7 +4,7 @@
 
 ![_349_Honey — a honeycomb paper core, measured on a real photograph](screenshot.jpg)
 
-a honeycomb paper core, measured on a real photograph. Ported from S:\Industry_Demo\_349_Honey\_349_HoneyScene.pas (VCL).
+a honeycomb paper core, measured on a real photograph. Ported from `<demos>`\Industry_Demo\_349_Honey\_349_HoneyScene.pas (VCL).
 
 - 源码入口：`_349_Honey.lpr`
 - 套件索引：[Industry_Demo 总索引](../README.md)

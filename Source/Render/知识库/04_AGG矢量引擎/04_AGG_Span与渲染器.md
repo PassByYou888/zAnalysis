@@ -1,7 +1,7 @@
 > **定位**：本册讲 AGG 的「覆盖率 → 颜色 → 像素」后半程：`TAggSpanGenerator` 如何为每个 span 生成颜色、`TAggSpanInterpolator` 如何把屏幕坐标映射到图像/渐变坐标、`TAggRendererBase` 如何裁剪并调用像素格式、`TAggRendererScanLineAA` 如何消费扫描线、复合渲染如何按样式混色、`TAgg2D` 图像管线如何选择滤波/重采样。  
 > **承诺**：读完本篇，不需要打开 `Z.Agg.Span*.pas`、`Z.Agg.Renderer*.pas`、`Z.Agg.PixelFormat*.pas`、`Z.Agg.pas` 的绘制后半段，也能正确接线或替换渲染层。  
 > **制图约定**：只使用 Mermaid。  
-> **版本**：依据 `X:\Render` 当前源码；行号为编写时实际位置。
+> **版本**：依据 `<core-lib>\Render` 当前源码；行号为编写时实际位置。
 
 ---
 

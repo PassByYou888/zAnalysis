@@ -18,13 +18,13 @@ pmmake pmmake.pms --build --mode=Release
 
 ### 297 · industry SPC control room
 
-`_297_Industry_SpcControl` — industry SPC control room. FPC/LCL port of S:\Industry_Demo\_297_Industry_SpcControl\_297_SpcControlScene.pas.
+`_297_Industry_SpcControl` — industry SPC control room. FPC/LCL port of `<demos>`\Industry_Demo\_297_Industry_SpcControl\_297_SpcControlScene.pas.
 
 [查看说明与截图](_297_Industry_SpcControl/README.md)
 
 ### 298 · machine-vision gauge
 
-`_298_Industry_VisionGauge` — machine-vision gauge. FPC/LCL port of S:\Industry_Demo\_298_Industry_VisionGauge\_298_VisionGaugeScene.pas.
+`_298_Industry_VisionGauge` — machine-vision gauge. FPC/LCL port of `<demos>`\Industry_Demo\_298_Industry_VisionGauge\_298_VisionGaugeScene.pas.
 
 [查看说明与截图](_298_Industry_VisionGauge/README.md)
 
@@ -262,21 +262,21 @@ pmmake pmmake.pms --build --mode=Release
 
 [查看说明与截图](_336_MenuEng/README.md)
 
-### 337 · dispatch sequence (port of S:\Industry_Demo\_337_DispatchSeq)
+### 337 · dispatch sequence (port of `<demos>`\Industry_Demo\_337_DispatchSeq)
 
-`_337_DispatchSeq` — dispatch sequence (port of S:\Industry_Demo\_337_DispatchSeq).
+`_337_DispatchSeq` — dispatch sequence (port of `<demos>`\Industry_Demo\_337_DispatchSeq).
 
 [查看说明与截图](_337_DispatchSeq/README.md)
 
-### 338 · a lab series and the band that hides it (port of S:\Industry_Demo\_338_LabTrend)
+### 338 · a lab series and the band that hides it (port of `<demos>`\Industry_Demo\_338_LabTrend)
 
-`_338_LabTrend` — a lab series and the band that hides it (port of S:\Industry_Demo\_338_LabTrend).
+`_338_LabTrend` — a lab series and the band that hides it (port of `<demos>`\Industry_Demo\_338_LabTrend).
 
 [查看说明与截图](_338_LabTrend/README.md)
 
-### 339 · seven days of load forecast, five causes each, and a net number that hides the size of the problem (port of S:\Industry_Demo\_339_LoadDev)
+### 339 · seven days of load forecast, five causes each, and a net number that hides the size of the problem (port of `<demos>`\Industry_Demo\_339_LoadDev)
 
-`_339_LoadDev` — seven days of load forecast, five causes each, and a net number that hides the size of the problem (port of S:\Industry_Demo\_339_LoadDev).
+`_339_LoadDev` — seven days of load forecast, five causes each, and a net number that hides the size of the problem (port of `<demos>`\Industry_Demo\_339_LoadDev).
 
 [查看说明与截图](_339_LoadDev/README.md)
 
@@ -336,25 +336,25 @@ pmmake pmmake.pms --build --mode=Release
 
 ### 349 · a honeycomb paper core, measured on a real photograph
 
-`_349_Honey` — a honeycomb paper core, measured on a real photograph. Ported from S:\Industry_Demo\_349_Honey\_349_HoneyScene.pas (VCL).
+`_349_Honey` — a honeycomb paper core, measured on a real photograph. Ported from `<demos>`\Industry_Demo\_349_Honey\_349_HoneyScene.pas (VCL).
 
 [查看说明与截图](_349_Honey/README.md)
 
 ### 350 · the lay angle of a steel wire rope, measured off a photograph
 
-`_350_Rope` — the lay angle of a steel wire rope, measured off a photograph. Ported from S:\Industry_Demo\_350_Rope\_350_RopeScene.pas (VCL).
+`_350_Rope` — the lay angle of a steel wire rope, measured off a photograph. Ported from `<demos>`\Industry_Demo\_350_Rope\_350_RopeScene.pas (VCL).
 
 [查看说明与截图](_350_Rope/README.md)
 
 ### 351 · a tiled wall: how much of it is joint, and how strong the perspective is
 
-`_351_Tile` — a tiled wall: how much of it is joint, and how strong the perspective is. Ported from S:\Industry_Demo\_351_Tile\_351_TileScene.pas (VCL).
+`_351_Tile` — a tiled wall: how much of it is joint, and how strong the perspective is. Ported from `<demos>`\Industry_Demo\_351_Tile\_351_TileScene.pas (VCL).
 
 [查看说明与截图](_351_Tile/README.md)
 
 ### 352 · one pain point, three routes
 
-`_352_Steel` — one pain point, three routes. Ported from S:\Industry_Demo\_352_Steel\_352_SteelScene.pas (VCL).
+`_352_Steel` — one pain point, three routes. Ported from `<demos>`\Industry_Demo\_352_Steel\_352_SteelScene.pas (VCL).
 
 [查看说明与截图](_352_Steel/README.md)
 
@@ -600,7 +600,7 @@ pmmake pmmake.pms --build --mode=Release
 
 ### 393 · 393 new llmplan - rebuilt from the surviving V
 
-`_393_new_llmplan` — 393 new llmplan - rebuilt from the surviving V:\_393_LlmPlan demo.
+`_393_new_llmplan` — 393 new llmplan - rebuilt from the surviving `<demos>`\_393_LlmPlan demo.
 
 [查看说明与截图](_393_new_llmplan/README.md)
 
@@ -984,7 +984,7 @@ pmmake pmmake.pms --build --mode=Release
 
 ### 461 · which guide roller printed the marks on the web
 
-`_461_RollMark` — which guide roller printed the marks on the web. Ported verbatim from S:\Industry_Demo\_461_RollMark\_461_RollScene.pas (VCL); nothing in here was tied to VCL, so only the uses clause changed: IndustryDemo.Files was carried but never called, and it is dropped here.
+`_461_RollMark` — which guide roller printed the marks on the web. Ported verbatim from `<demos>`\Industry_Demo\_461_RollMark\_461_RollScene.pas (VCL); nothing in here was tied to VCL, so only the uses clause changed: IndustryDemo.Files was carried but never called, and it is dropped here.
 
 [查看说明与截图](_461_RollMark/README.md)
 

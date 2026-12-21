@@ -141,9 +141,9 @@ procedure DrawTo(Dst: TMRaster; DstPt: TVec2); overload;
 procedure FillRect(X1, Y1, X2, Y2: Integer; Color: TRColor); overload;
 procedure FillRect(Dstx, Dsty, LineDist: Integer; Color: TRColor); overload;
 procedure FillRect(Dst: TVec2; LineDist: Integer; Color: TRColor); overload;
-procedure FillRect(R: TRect; Color: TRColor); overload;
-procedure FillRect(R: TRectV2; Color: TRColor); overload;
-procedure FillRect(R: TRectV2; Angle: TGeoFloat; Color: TRColor); overload;
+procedure FillRect(<repos> TRect; Color: TRColor); overload;
+procedure FillRect(<repos> TRectV2; Color: TRColor); overload;
+procedure FillRect(<repos> TRectV2; Angle: TGeoFloat; Color: TRColor); overload;
 procedure DrawRect(...); overload;
 ```
 

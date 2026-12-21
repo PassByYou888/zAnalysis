@@ -192,7 +192,7 @@ function umlGet_Path_Array     (const FullPath: TPascalString): U_StringArray;  
 ### 2.4 路径操作
 
 ```pascal
-function umlFixedPath(S: TPascalString): TPascalString;                     // 规范化 + 尾部加分隔符
+function umlFixedPath(<demos> TPascalString): TPascalString;                     // 规范化 + 尾部加分隔符
 function umlCombinePath(const s1, s2: TPascalString): TPascalString;         // 平台感知
 function umlCombineFileName(const pathName, FileName: TPascalString): TPascalString;
 function umlCombineUnixPath(const s1, s2: TPascalString): TPascalString;     // 强制 '/'
@@ -238,9 +238,9 @@ flowchart TD
 
 | 输入 | `umlGetFileName` 返回 | `umlGetFilePath` 返回 |
 |------|----------------------|----------------------|
-| `'C:\a\b.txt'` | `'b.txt'` | `'C:\a\'` |
-| `'C:\a\'` | `''` | `'C:\a\'` |
-| `'C:\a'` | `'a'` | `''` |
+| `'<workspace>\b.txt'` | `'b.txt'` | `'<workspace>\'` |
+| `'<workspace>\'` | `''` | `'<workspace>\'` |
+| `'<workspace>'` | `'a'` | `''` |
 | `''` | `''` | `''` |
 | `'C:'` | `'C:'`（Windows 下 `umlMultipleMatch('?:', Result)` 会补 `'\'`） | — |
 
@@ -322,9 +322,9 @@ TIOHnd = record
   FixedStringL: Byte;          // 默认 65 = 64 + 1
   Data: Pointer;
   Return: Integer;             // 最后错误码
-  function FixedString2Pascal(S: TBytes): TPascalString;
+  function FixedString2Pascal(<demos> TBytes): TPascalString;
   procedure Pascal2FixedString(var n: TPascalString; var out_: TBytes);
-  function CheckFixedStringLoss(S: TPascalString): Boolean;
+  function CheckFixedStringLoss(<demos> TPascalString): Boolean;
 end;
 
 TIOHnd_Cache = record
@@ -710,11 +710,11 @@ function umlReplaceSum(S, Pattern: TPascalString; OnlyWord, IgnoreCase: Boolean;
 
 ```pascal
 function umlIsWord(p: PPascalString; bPos, ePos: Integer): Boolean; overload;
-function umlIsWord(S: TPascalString; bPos, ePos: Integer): Boolean; overload;
-function umlExtractWord(S: TPascalString): TArrayPascalString; overload;
-function umlExtractWord(S: TPascalString; const CustomSymbol_: TArrayChar): TArrayPascalString; overload;
-function umlCharIsSymbol(C: SystemChar): Boolean; overload;
-function umlCharIsSymbol(C: SystemChar; const CustomSymbol_: TArrayChar): Boolean; overload;
+function umlIsWord(<demos> TPascalString; bPos, ePos: Integer): Boolean; overload;
+function umlExtractWord(<demos> TPascalString): TArrayPascalString; overload;
+function umlExtractWord(<demos> TPascalString; const CustomSymbol_: TArrayChar): TArrayPascalString; overload;
+function umlCharIsSymbol(<system> SystemChar): Boolean; overload;
+function umlCharIsSymbol(<system> SystemChar; const CustomSymbol_: TArrayChar): Boolean; overload;
 ```
 
 **契约**：
@@ -1015,16 +1015,16 @@ function umlNow: Double;
 function umlTime: Double;          // = Time
 function umlDate: Double;          // = Date
 
-function umlStrToTime(S: TPascalString): TDateTime;
+function umlStrToTime(<demos> TPascalString): TDateTime;
 function umlTimeToStr(t: TDateTime): TPascalString;
-function umlStrToDateTime(S: TPascalString): TDateTime;
+function umlStrToDateTime(<demos> TPascalString): TDateTime;
 function umlDateTimeToStr(t: TDateTime): TPascalString;
 function umlDT(t: TDateTime): TPascalString; overload;
-function umlDT(S: TPascalString): TDateTime; overload;
-function umlDT(S: TPascalString; Default_: TDateTime): TDateTime; overload;
+function umlDT(<demos> TPascalString): TDateTime; overload;
+function umlDT(<demos> TPascalString; Default_: TDateTime): TDateTime; overload;
 function umlT(t: TDateTime): TPascalString; overload;
-function umlT(S: TPascalString): TDateTime; overload;
-function umlT(S: TPascalString; Default_: TDateTime): TDateTime; overload;
+function umlT(<demos> TPascalString): TDateTime; overload;
+function umlT(<demos> TPascalString; Default_: TDateTime): TDateTime; overload;
 function umlTimeTickToStr(const t: TTimeTick): TPascalString;
 function umlDateToStr(t: TDateTime): TPascalString;
 ```
@@ -1508,10 +1508,10 @@ function  umlGetByteString(const sour: PArrayRawByte; const L: Integer): TPascal
 ### 14.3 字符集辅助
 
 ```pascal
-function umlCharIsSymbol(C: SystemChar): Boolean; overload;
-function umlCharIsSymbol(C: SystemChar; const CustomSymbol_: TArrayChar): Boolean; overload;
-function umlExtractWord(S: TPascalString): TArrayPascalString; overload;
-function umlExtractWord(S: TPascalString; const CustomSymbol_: TArrayChar): TArrayPascalString; overload;
+function umlCharIsSymbol(<system> SystemChar): Boolean; overload;
+function umlCharIsSymbol(<system> SystemChar; const CustomSymbol_: TArrayChar): Boolean; overload;
+function umlExtractWord(<demos> TPascalString): TArrayPascalString; overload;
+function umlExtractWord(<demos> TPascalString; const CustomSymbol_: TArrayChar): TArrayPascalString; overload;
 ```
 
 **`umlCharIsSymbol`** 的默认符号集（见 §4.7）。
@@ -1568,11 +1568,11 @@ flowchart TD
 
 ```pascal
 // ❌ 错误：以为返回 True 就是删除成功
-if umlDeleteFile('C:\readonly_file.txt') then
+if umlDeleteFile('<workspace>') then
   ShowMessage('Deleted');   // 若文件不存在或删除失败，仍可能显示
 
 // ✅ 正确：显式检查
-if umlDeleteFile('C:\file.txt', True) then
+if umlDeleteFile('<workspace>', True) then
   ShowMessage('Deleted');
 ```
 
@@ -1656,8 +1656,8 @@ v2 := umlStrToVar(s);  // 不还原！v2 是 '___base64:xxx' 本身
 
 ```pascal
 // ❌ 错误：改了文件内容但没改时间戳，MD5 不更新
-RewriteFile('C:\data.bin');   // 修改内容但不改时间
-md5 := umlFileMD5('C:\data.bin');  // 返回旧缓存值
+RewriteFile('<workspace>');   // 修改内容但不改时间
+md5 := umlFileMD5('<workspace>');  // 返回旧缓存值
 ```
 
 ### 16.10 `umlBufferIsASCII` 的边界
@@ -1793,7 +1793,7 @@ if umlBufferIsASCII(buf, size) then   // True！0x80 被当作 ASCII
   - **`umlMBPSToStr` 是 `× 10` 不是 `× 8`**（疑似 bug）。
   - **`umlBufferIsASCII` 把 `$80` 当 ASCII**（疑似 bug）。
   - **`umlStrToVar` 不做解码**（疑似 bug）。
-  - **`umlGetFileName` / `umlGetFilePath` 对边界输入（如 `'C:\a\'`）返回空字符串**。
+  - **`umlGetFileName` / `umlGetFilePath` 对边界输入（如 `'<workspace>\'`）返回空字符串**。
   - **`umlGetNumTextType` 的判定阈值是位数**（如 `ntByte` 是 < 3 位）。
   - **`umlIsHex` / `umlIsIntNumber` 语义完全相同**（命名误导）。
   - **`TRTSP_RTMP_URL.Encode` 是 JSON 序列化，不是 URL 编码**。

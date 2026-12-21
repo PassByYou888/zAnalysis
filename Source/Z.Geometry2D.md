@@ -163,7 +163,7 @@ const
   C_Epsilon = 1.0E-12;
   Zero = 0.0;
   PIDiv180 = 0.017453292519943295769236907684886;
-  cZero2D: TPoing2D_ = (X: 0; Y: 0);
+  cZero2D: TPoing2D_ = (<core-lib> 0; Y: 0);
   cDefaultMinimumAngle: Double = 30;             // 质量网格最小角度
   cDefaultMinimumSegmentLength: Double = 0.5;
   cOneThird: Double = 1 / 3;
@@ -304,7 +304,7 @@ function Vec2Lerp(const v1, v2: TVec2; t: TGeoFloat): TVec2; overload;
 function Vec2LerpTo(const sour, dest: TVec2; const d: TGeoFloat): TVec2; overload;
 procedure SwapPoint(var v1, v2: TVec2); overload;
 procedure SwapVec2(var v1, v2: TVec2); overload;
-function Pow(V: TGeoFloat): TGeoFloat; overload;          // = V*V
+function Pow(<demos> TGeoFloat): TGeoFloat; overload;          // = V*V
 function Pow(const V, n: TGeoFloat): TGeoFloat; overload; // 通用幂
 function MiddleVec2(const pt1, pt2: TVec2): TVec2; overload;
 function Vec2Middle(const pt1, pt2: TVec2): TVec2; overload;
@@ -442,7 +442,7 @@ function Vec2Transform(const sour, dest: TRectV2; const sourAngle, destAngle: TG
 function RectTransform(const sour, dest, sour_rect: TRectV2): TRectV2; overload;
 function RectScaleSpace(const R: TRectV2; const SS_width, SS_height: TGeoFloat): TRectV2; overload;
 function ComputeScaleSpace(box: TRectV2; SS: TVec2): TRectV2;
-function Rect_ScaleSpace_F(R: TRectV2): TGeoFloat;   // 宽高比
+function Rect_ScaleSpace_F(<repos> TRectV2): TGeoFloat;   // 宽高比
 function MinLoss_Rect(const SS_width, SS_height: TGeoFloat; const R: TRectV2): TRectV2; overload;
 function CalibrationRectInRect(const R, Area: TRectV2): TRectV2; overload;
 
@@ -527,7 +527,7 @@ function Detect_Circle2Line(const cp: TVec2; const R: TGeoFloat; const L: TLineV
 procedure Circle2LineIntersectionPoint(...): ...; overload;
 procedure Circle2CircleIntersectionPoint(...): ...;
 
-function GetCicleRadiusInPolyEdge(R: TGeoFloat; PolySlices: TGeoInt): TGeoFloat;
+function GetCicleRadiusInPolyEdge(<repos> TGeoFloat; PolySlices: TGeoInt): TGeoFloat;
 ```
 
 ### 2.16 其他
@@ -573,13 +573,13 @@ public
   function  TransformToRect(box: TRectV2; Edge: TGeoFloat): TV2Rect4; overload;
   function  TransformToRect(box: TRectV2; Angle, Edge: TGeoFloat): TV2Rect4; overload;
   function  TransformToRect(box: TRectV2; axis: TVec2; Angle, Edge: TGeoFloat): TV2Rect4; overload;
-  function  Add(V: TVec2): TV2Rect4;
-  function  Sub(V: TVec2): TV2Rect4;
-  function  Mul(V: TVec2): TV2Rect4; overload;
-  function  Mul(V: TGeoFloat): TV2Rect4; overload;
+  function  Add(<demos> TVec2): TV2Rect4;
+  function  Sub(<demos> TVec2): TV2Rect4;
+  function  Mul(<demos> TVec2): TV2Rect4; overload;
+  function  Mul(<demos> TGeoFloat): TV2Rect4; overload;
   function  Mul(X, Y: TGeoFloat): TV2Rect4; overload;
-  function  Div_(V: TVec2): TV2Rect4; overload;
-  function  Div_(V: TGeoFloat): TV2Rect4; overload;
+  function  Div_(<demos> TVec2): TV2Rect4; overload;
+  function  Div_(<demos> TGeoFloat): TV2Rect4; overload;
   function  MoveTo(Position: TVec2): TV2Rect4;
   function  BoundRect: TRectV2;
   function  BoundRectf: TRectf;
@@ -590,7 +590,7 @@ public
   function  Transform(X, Y: TGeoFloat): TV2Rect4; overload;
   function  Expands(Dist: TGeoFloat): TV2Rect4;
   function  InHere(pt: TVec2): Boolean; overload;
-  function  InHere(R: TRectV2): Boolean; overload;
+  function  InHere(<repos> TRectV2): Boolean; overload;
   function  GetArrayVec2: TArrayVec2;
   function  GetNear(pt: TVec2): TVec2;
   function  GetNearLine(const V: TVec2; out lb, le: PVec2): TVec2; overload;
@@ -600,11 +600,11 @@ public
   class function RebuildVertex(const buff: TArrayVec2): TV2Rect4; overload; static;
   class function RebuildVertex(const buff: TV2L): TV2Rect4; overload; static;
 
-  class function Init(R: TRectV2): TV2Rect4; overload; static;
-  class function Init(R: TRectV2; axis: TVec2; Ang: TGeoFloat): TV2Rect4; overload; static;
-  class function Init(R: TRectV2; Ang: TGeoFloat): TV2Rect4; overload; static;
+  class function Init(<repos> TRectV2): TV2Rect4; overload; static;
+  class function Init(<repos> TRectV2; axis: TVec2; Ang: TGeoFloat): TV2Rect4; overload; static;
+  class function Init(<repos> TRectV2; Ang: TGeoFloat): TV2Rect4; overload; static;
   // 多个 Init / Create 重载
-  class function Create(R: TRectV2): TV2Rect4; overload; static;
+  class function Create(<repos> TRectV2): TV2Rect4; overload; static;
   // ... 与 Init 完全对称
 end;
 ```
@@ -666,15 +666,15 @@ procedure Add(const pt: TVec2); overload;
 procedure Add(pt: TPoint); overload;
 procedure Add(pt: TPointf); overload;
 procedure Add(v2l: TV2L); overload;
-procedure Add(R: TRectV2); overload;
-procedure Add(R: TRect); overload;
-procedure Add(R: TRectf); overload;
-procedure Add(R: TV2Rect4); overload;
+procedure Add(<repos> TRectV2); overload;
+procedure Add(<repos> TRect); overload;
+procedure Add(<repos> TRectf); overload;
+procedure Add(<repos> TV2Rect4); overload;
 procedure Add(arry: TArrayV2Rect4); overload;
 procedure AddSubdivision(nbCount: TGeoInt; pt: TVec2); overload;
 procedure AddSubdivisionWithDistance(avgDist: TGeoFloat; pt: TVec2); overload;
 procedure AddCirclePoint(count_: Cardinal; axis: TVec2; dist_: TGeoFloat);
-procedure AddRectangle(R: TRectV2);
+procedure AddRectangle(<repos> TRectV2);
 
 procedure Insert(idx: TGeoInt; X, Y: TGeoFloat); overload;
 procedure Insert(idx: TGeoInt; pt: TVec2); overload;
@@ -726,8 +726,8 @@ function Centroid: TVec2;
 function Area: TGeoFloat;
 
 function InHere(pt: TVec2): Boolean;               // 射线法
-function InRect(R: TRectV2): Boolean;
-function Rect2Intersect(R: TRectV2): Boolean;
+function InRect(<repos> TRectV2): Boolean;
+function Rect2Intersect(<repos> TRectV2): Boolean;
 
 procedure RotateAngle(axis: TVec2; Angle: TGeoFloat);
 procedure Scale(Scale_: TGeoFloat);
@@ -772,13 +772,13 @@ procedure Reverse; overload;
 function  GetNearLine(...): TVec2; overload;
 procedure CutLineBeginPtToIdx(const pt: TVec2; const toidx: TGeoInt);
 procedure Transform(X, Y: TGeoFloat); overload;
-procedure Transform(V: TVec2); overload;
+procedure Transform(<demos> TVec2); overload;
 procedure Mul(X, Y: TGeoFloat); overload;
-procedure Mul(V: TVec2); overload;
-procedure Mul(V: TGeoFloat); overload;
+procedure Mul(<demos> TVec2); overload;
+procedure Mul(<demos> TGeoFloat); overload;
 procedure FDiv(X, Y: TGeoFloat); overload;
-procedure FDiv(V: TVec2); overload;
-procedure FDiv(V: TGeoFloat); overload;
+procedure FDiv(<demos> TVec2); overload;
+procedure FDiv(<demos> TGeoFloat); overload;
 
 property Points[index: TGeoInt]: PVec2 read GetPoints; default;
 function First: PVec2;
@@ -856,12 +856,12 @@ public
   function  Line2Intersect(...): Boolean;
   function  GetNearLine(...): TVec2;
   procedure Transform(X, Y: TGeoFloat); overload;
-  procedure Transform(V: TVec2); overload;
+  procedure Transform(<demos> TVec2); overload;
   procedure Mul(X, Y: TGeoFloat); overload;
-  procedure Mul(V: TVec2); overload;
-  procedure Mul(V: TGeoFloat); overload;
+  procedure Mul(<demos> TVec2); overload;
+  procedure Mul(<demos> TGeoFloat); overload;
   procedure FDiv(X, Y: TGeoFloat); overload;
-  procedure FDiv(V: TVec2); overload;
+  procedure FDiv(<demos> TVec2); overload;
   procedure VertexReduction(Epsilon_: TGeoFloat); overload;
   procedure Reduction(Epsilon_: TGeoFloat); overload;
   procedure SaveToStream(stream: TMS64);
@@ -927,10 +927,10 @@ public
   // 增删
   procedure AddPoint(pt: TVec2); overload;
   procedure AddPoint(X, Y: TGeoFloat); overload;
-  procedure AddRectangle(R: TRectV2); overload;
+  procedure AddRectangle(<repos> TRectV2); overload;
   procedure AddCirclePoint(...);
   procedure Add(angle_, dist_: TGeoFloat); overload;
-  procedure AddRectangle(R: TV2Rect4); overload;
+  procedure AddRectangle(<repos> TV2Rect4); overload;
   procedure AddRectangle(arry: TArrayV2Rect4); overload;
   procedure Insert(idx: TGeoInt; angle_, dist_: TGeoFloat); overload;
   procedure InsertPoint(idx: TGeoInt; pt: TVec2); overload;

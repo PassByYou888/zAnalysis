@@ -832,7 +832,7 @@ end;
 
 ```pascal
 // TJsonDataValue 内部
-jdtString: (S: Pointer);   // 存的是 UnicodeString 的指针
+jdtString: (<demos> Pointer);   // 存的是 UnicodeString 的指针
 ```
 
 **所有字符串在 JsonDataObjects 内部都是 UTF-16**。转换到 `string`（= `UnicodeString`）是**无损的**。

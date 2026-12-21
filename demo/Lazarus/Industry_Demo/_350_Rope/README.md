@@ -4,7 +4,7 @@
 
 ![_350_Rope — the lay angle of a steel wire rope, measured off a photograph](screenshot.jpg)
 
-the lay angle of a steel wire rope, measured off a photograph. Ported from S:\Industry_Demo\_350_Rope\_350_RopeScene.pas (VCL).
+the lay angle of a steel wire rope, measured off a photograph. Ported from `<demos>`\Industry_Demo\_350_Rope\_350_RopeScene.pas (VCL).
 
 - 源码入口：`_350_Rope.lpr`
 - 套件索引：[Industry_Demo 总索引](../README.md)
