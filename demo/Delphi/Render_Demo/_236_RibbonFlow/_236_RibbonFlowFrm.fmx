@@ -1,0 +1,30 @@
+object _236_RibbonFlowForm: T_236_RibbonFlowForm
+  Left = 0
+  Top = 0
+  Caption = 'Z.DrawEngine / Ribbon Flow'
+  ClientHeight = 720
+  ClientWidth = 1600
+  Position = ScreenCenter
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  OnCreate = FormCreate
+  OnShow = FormShow
+  OnResize = FormResize
+  OnDestroy = FormDestroy
+  DesignerMasterStyle = 0
+  object pbScene: TPaintBox
+    Position.X = 0.000000000000000000
+    Position.Y = 0.000000000000000000
+    Size.Width = 1280.000000000000000000
+    Size.Height = 720.000000000000000000
+    Size.PlatformDefault = False
+    OnPaint = pbScenePaint
+  end
+  object Timer1: TTimer
+    Interval = 33
+    OnTimer = Timer1Timer
+    Left = 512
+    Top = 128
+  end
+end

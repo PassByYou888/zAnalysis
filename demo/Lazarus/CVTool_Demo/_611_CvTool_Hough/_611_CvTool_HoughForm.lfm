@@ -1,0 +1,11 @@
+object DemoForm: TCV611Form
+  Left = 0
+  Top = 0
+  Caption = 'CVTool demo - _611_CvTool_Hough'
+  ClientHeight = 944
+  ClientWidth = 1460
+  Color = 1577229
+  Font.Height = -16
+  Font.Name = 'Segoe UI'
+  Position = poScreenCenter
+end

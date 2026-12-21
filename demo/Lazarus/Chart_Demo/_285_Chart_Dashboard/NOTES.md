@@ -1,0 +1,20 @@
+# _285_Chart_Dashboard · Eleven Small Multiples
+
+**套件**：`Chart_Demo`　**平台**：FPC / Lazarus（LCL）　**编号**：285　**类型**：FMX
+
+![_285_Chart_Dashboard — Eleven Small Multiples](screenshot.jpg)
+
+One facade, one data model, two render paths
+
+- 源码入口：`_285_Chart_Dashboard.lpr`
+- 套件索引：[Chart_Demo 总索引](../README.md)
+
+## 编译与运行
+
+本目录的工程文件由 PascalMake（`pmmake`）脚本统一生成与矫正，全部使用相对路径：
+
+```
+pmmake demo\Lazarus\Chart_Demo\pmmake.pms --build --mode=Release
+```
+
+也可以直接打开本目录的 `_285_Chart_Dashboard.lpi`（先运行一次上述脚本生成或矫正）。

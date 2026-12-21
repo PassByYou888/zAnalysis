@@ -1,0 +1,20 @@
+# _657_CvTool_ChannelPlanes · Channels: split, merge, alpha
+
+**套件**：`CVTool_Demo`　**平台**：Lazarus / FMX　**编号**：657　**类型**：FMX
+
+![_657_CvTool_ChannelPlanes — Channels: split, merge, alpha](screenshot.jpg)
+
+Four planes in, the same bytes out.
+
+- 源码入口：`_657_CvTool_ChannelPlanes.lpr`
+- 套件索引：[CVTool_Demo 总索引](../README.md)
+
+## 编译与运行
+
+本目录的工程文件由 PascalMake（`pmmake`）脚本统一生成与矫正，全部使用相对路径：
+
+```
+pmmake demo\Lazarus\CVTool_Demo\pmmake.pms --build --mode=Release
+```
+
+也可以直接打开本目录的 `_657_CvTool_ChannelPlanes.lpi`（先运行一次上述脚本生成或矫正）。

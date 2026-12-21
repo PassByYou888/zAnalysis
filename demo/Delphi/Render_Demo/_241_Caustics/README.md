@@ -1,0 +1,20 @@
+# _241_Caustics · Caustic Web
+
+**套件**：`Render_Demo`　**平台**：Delphi / FMX　**编号**：241　**类型**：FMX
+
+![_241_Caustics — Caustic Web](screenshot.jpg)
+
+A deep-water light network built without a texture lookup.
+
+- 源码入口：`_241_Caustics.dpr`
+- 套件索引：[Render_Demo 总索引](../README.md)
+
+## 编译与运行
+
+本目录的工程文件由 PascalMake（`pmmake`）脚本统一生成与矫正，全部使用相对路径：
+
+```
+pmmake demo\Delphi\Render_Demo\pmmake.pms --build --mode=Release
+```
+
+也可以直接打开本目录的 `_241_Caustics.dproj`（先运行一次上述脚本生成或矫正）。

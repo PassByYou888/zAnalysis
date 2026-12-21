@@ -1,0 +1,335 @@
+object DemoFrame: TDemoFrame
+  Left = 240
+  Top = 120
+  Caption = 'Z.DrawEngine'
+  ClientHeight = 900
+  ClientWidth = 1600
+  Color = 0
+  Font.Height = -16
+  Position = poScreenCenter
+  OnCreate = FormCreate
+  OnShow = FormShow
+  OnResize = FormResize
+  OnDestroy = FormDestroy
+  object GLView: TDrawEngine_OpenGL
+    Left = 0
+    Top = 0
+    Width = 1240
+    Height = 900
+    Align = alClient
+  end
+  object btnRenderMode: TButton
+    Left = 12
+    Top = 5
+    Width = 176
+    Height = 24
+    Caption = 'RENDER: GL'
+    Font.Color = 16777215
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    ParentFont = False
+    TabOrder = 9
+    OnClick = BtnRenderModeClick
+    Anchors = [akLeft, akTop]
+  end
+  object Sidebar: TPanel
+    Left = 1240
+    Top = 0
+    Width = 360
+    Height = 900
+    Align = alRight
+    BevelOuter = bvNone
+    Color = 854021
+    TabOrder = 1
+    object Edge: TPanel
+      Left = 0
+      Top = 0
+      Width = 1
+      Height = 900
+      Align = alLeft
+      BevelOuter = bvNone
+      Color = 3088408
+      TabOrder = 0
+    end
+    object lblTitle: TLabel
+      Left = 18
+      Top = 16
+      Width = 324
+      Height = 30
+      Caption = 'LIVE SCENE DRAW'
+      Font.Color = 16776183
+      Font.Height = -23
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+      Anchors = [akLeft, akTop, akRight]
+    end
+    object lblSub: TLabel
+      Left = 18
+      Top = 50
+      Width = 324
+      Height = 44
+      AutoSize = False
+      Caption = 'scene subtitle'
+      Font.Color = 12100495
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+      WordWrap = True
+      Anchors = [akLeft, akTop, akRight]
+    end
+    object lblScene: TLabel
+      Left = 18
+      Top = 100
+      Width = 324
+      Height = 22
+      Caption = 'SCENE'
+      Font.Color = 16763955
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+      Anchors = [akLeft, akTop, akRight]
+    end
+    object lblParams: TLabel
+      Left = 18
+      Top = 132
+      Width = 324
+      Height = 20
+      Caption = 'SCENE PARAMETERS'
+      Font.Color = 15655638
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+      Anchors = [akLeft, akTop, akRight]
+    end
+    object lblParam0: TLabel
+      Left = 18
+      Top = 160
+      Width = 180
+      Height = 20
+      Caption = 'PARAM 0'
+      Font.Color = 15655638
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+    end
+    object valParam0: TLabel
+      Left = 200
+      Top = 160
+      Width = 142
+      Height = 20
+      Alignment = taRightJustify
+      Caption = '0.00'
+      Font.Color = 16763955
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+      Anchors = [akTop, akRight]
+    end
+    object trkParam0: TTrackBar
+      Left = 18
+      Top = 182
+      Width = 324
+      Height = 28
+      Max = 1000
+      Frequency = 1
+      TabOrder = 1
+      OnChange = TrkChange
+      Anchors = [akLeft, akTop, akRight]
+    end
+    object lblParam1: TLabel
+      Left = 18
+      Top = 222
+      Width = 180
+      Height = 20
+      Caption = 'PARAM 1'
+      Font.Color = 15655638
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+    end
+    object valParam1: TLabel
+      Left = 200
+      Top = 222
+      Width = 142
+      Height = 20
+      Alignment = taRightJustify
+      Caption = '0.00'
+      Font.Color = 16763955
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+      Anchors = [akTop, akRight]
+    end
+    object trkParam1: TTrackBar
+      Left = 18
+      Top = 244
+      Width = 324
+      Height = 28
+      Max = 1000
+      Frequency = 1
+      TabOrder = 2
+      OnChange = TrkChange
+      Anchors = [akLeft, akTop, akRight]
+    end
+    object lblParam2: TLabel
+      Left = 18
+      Top = 284
+      Width = 180
+      Height = 20
+      Caption = 'PARAM 2'
+      Font.Color = 15655638
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+    end
+    object valParam2: TLabel
+      Left = 200
+      Top = 284
+      Width = 142
+      Height = 20
+      Alignment = taRightJustify
+      Caption = '0.00'
+      Font.Color = 16763955
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+      Anchors = [akTop, akRight]
+    end
+    object trkParam2: TTrackBar
+      Left = 18
+      Top = 306
+      Width = 324
+      Height = 28
+      Max = 1000
+      Frequency = 1
+      TabOrder = 3
+      OnChange = TrkChange
+      Anchors = [akLeft, akTop, akRight]
+    end
+    object lblSpeed: TLabel
+      Left = 18
+      Top = 350
+      Width = 180
+      Height = 20
+      Caption = 'TIME SCALE'
+      Font.Color = 15655638
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+    end
+    object valSpeed: TLabel
+      Left = 200
+      Top = 350
+      Width = 142
+      Height = 20
+      Alignment = taRightJustify
+      Caption = '1.00 x'
+      Font.Color = 16763955
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+      Anchors = [akTop, akRight]
+    end
+    object trkSpeed: TTrackBar
+      Left = 18
+      Top = 372
+      Width = 324
+      Height = 28
+      Max = 1000
+      Frequency = 1
+      Position = 444
+      TabOrder = 4
+      OnChange = TrkChange
+      Anchors = [akLeft, akTop, akRight]
+    end
+    object chkAnimate: TCheckBox
+      Left = 18
+      Top = 412
+      Width = 26
+      Height = 26
+      Caption = ''
+      Checked = True
+      State = cbChecked
+      TabOrder = 5
+      OnChange = ChkAnimateChange
+    end
+    object lblAnimate: TLabel
+      Left = 50
+      Top = 414
+      Width = 274
+      Height = 24
+      Caption = 'LIVE ANIMATION'
+      Font.Color = 15655638
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+      Anchors = [akLeft, akTop, akRight]
+    end
+    object btnReset: TButton
+      Left = 18
+      Top = 452
+      Width = 96
+      Height = 34
+      Caption = 'RESET'
+      Font.Height = -16
+      ParentFont = False
+      TabOrder = 6
+      OnClick = BtnResetClick
+    end
+    object btnSnapshot: TButton
+      Left = 122
+      Top = 452
+      Width = 130
+      Height = 34
+      Caption = 'SNAPSHOT'
+      Font.Height = -16
+      ParentFont = False
+      TabOrder = 7
+      OnClick = BtnSnapshotClick
+    end
+    object btnExit: TButton
+      Left = 260
+      Top = 452
+      Width = 82
+      Height = 34
+      Caption = 'EXIT'
+      Font.Height = -16
+      ParentFont = False
+      TabOrder = 8
+      OnClick = BtnExitClick
+    end
+    object lblStatus: TLabel
+      Left = 18
+      Top = 498
+      Width = 324
+      Height = 22
+      Caption = 'idle'
+      Font.Color = 16763955
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+      Anchors = [akLeft, akTop, akRight]
+    end
+    object lblNote: TLabel
+      Left = 18
+      Top = 528
+      Width = 324
+      Height = 340
+      AutoSize = False
+      Caption = 'note'
+      Font.Color = 10060399
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+      WordWrap = True
+      Anchors = [akLeft, akTop, akRight, akBottom]
+    end
+  end
+  object Timer1: TTimer
+    Interval = 33
+    OnTimer = Timer1Timer
+    Left = 512
+    Top = 128
+  end
+end

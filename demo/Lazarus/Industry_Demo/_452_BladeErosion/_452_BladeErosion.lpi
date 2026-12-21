@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+    <ProjectOptions>
+        <Version Value="12"/>
+        <PathDelim Value="\"/>
+        <General>
+            <SessionStorage Value="InProjectDir"/>
+            <Title Value="_452_BladeErosion"/>
+            <Scaled Value="True"/>
+            <ResourceType Value="res"/>
+            <Icon Value="0"/>
+        </General>
+        <BuildModes Count="2">
+            <Item1 Name="Release" Default="True">
+                <CompilerOptions>
+                    <Version Value="11"/>
+                    <PathDelim Value="\"/>
+                    <Target>
+                        <Filename Value="..\Binary\_452_BladeErosion"/>
+                    </Target>
+                    <SearchPaths>
+                        <IncludeFiles Value="$(ProjOutDir)"/>
+                        <OtherUnitFiles Value="..\..\..\..\Source;..\..\..\..\Source\Render;..\..\..\..\Source\Render\DrawInterfaceInFMX;..\..\..\..\Source\Render\DrawInterfaceInVCL;..\..\..\..\Source\Render\LCL_Opengl;..\..\..\..\Source\Render\LCLDrawEngineControl;..\..\..\..\Source\Render\LCLDrawEngineImage;..\..\..\..\Source\Learn;..\Common"/>
+                        <UnitOutputDirectory Value="..\Temp\lib"/>
+                    </SearchPaths>
+                    <CodeGeneration>
+                        <Optimizations>
+                            <OptimizationLevel Value="3"/>
+                        </Optimizations>
+                    </CodeGeneration>
+                    <Linking>
+                        <Debugging>
+                            <GenerateDebugInfo Value="False"/>
+                            <StripSymbols Value="True"/>
+                        </Debugging>
+                        <Options>
+                            <Win32>
+                                <GraphicApplication Value="True"/>
+                            </Win32>
+                        </Options>
+                    </Linking>
+                </CompilerOptions>
+            </Item1>
+            <Item2 Name="Debug">
+                <CompilerOptions>
+                    <Version Value="11"/>
+                    <PathDelim Value="\"/>
+                    <Target>
+                        <Filename Value="..\Binary\_452_BladeErosion"/>
+                    </Target>
+                    <SearchPaths>
+                        <IncludeFiles Value="$(ProjOutDir)"/>
+                        <OtherUnitFiles Value="..\..\..\..\Source;..\..\..\..\Source\Render;..\..\..\..\Source\Render\DrawInterfaceInFMX;..\..\..\..\Source\Render\DrawInterfaceInVCL;..\..\..\..\Source\Render\LCL_Opengl;..\..\..\..\Source\Render\LCLDrawEngineControl;..\..\..\..\Source\Render\LCLDrawEngineImage;..\..\..\..\Source\Learn;..\Common"/>
+                        <UnitOutputDirectory Value="..\Temp\lib"/>
+                    </SearchPaths>
+                    <CodeGeneration>
+                        <Optimizations>
+                            <OptimizationLevel Value="0"/>
+                        </Optimizations>
+                    </CodeGeneration>
+                    <Linking>
+                        <Debugging>
+                            <GenerateDebugInfo Value="True"/>
+                            <StripSymbols Value="False"/>
+                        </Debugging>
+                        <Options>
+                            <Win32>
+                                <GraphicApplication Value="True"/>
+                            </Win32>
+                        </Options>
+                    </Linking>
+                </CompilerOptions>
+            </Item2>
+        </BuildModes>
+        <RunParams>
+            <FormatVersion Value="2"/>
+        </RunParams>
+        <RequiredPackages>
+            <Item>
+                <PackageName Value="LCL"/>
+            </Item>
+        </RequiredPackages>
+        <Units>
+            <Unit>
+                <Filename Value="_452_BladeErosion.lpr"/>
+                <IsPartOfProject Value="True"/>
+            </Unit>
+            <Unit>
+                <Filename Value="_452_GradeForm.pas"/>
+                <ComponentName Value="GradeForm"/>
+                <HasResources Value="True"/>
+                <ResourceBaseClass Value="Form"/>
+                <IsPartOfProject Value="True"/>
+            </Unit>
+        </Units>
+    </ProjectOptions>
+    <CompilerOptions>
+        <Version Value="11"/>
+        <PathDelim Value="\"/>
+        <Target>
+            <Filename Value="..\Binary\_452_BladeErosion"/>
+        </Target>
+        <SearchPaths>
+            <IncludeFiles Value="$(ProjOutDir)"/>
+            <OtherUnitFiles Value="..\..\..\..\Source;..\..\..\..\Source\Render;..\..\..\..\Source\Render\DrawInterfaceInFMX;..\..\..\..\Source\Render\DrawInterfaceInVCL;..\..\..\..\Source\Render\LCL_Opengl;..\..\..\..\Source\Render\LCLDrawEngineControl;..\..\..\..\Source\Render\LCLDrawEngineImage;..\..\..\..\Source\Learn;..\Common"/>
+            <UnitOutputDirectory Value="..\Temp\lib"/>
+        </SearchPaths>
+        <CodeGeneration>
+            <Optimizations>
+                <OptimizationLevel Value="3"/>
+            </Optimizations>
+        </CodeGeneration>
+        <Linking>
+            <Debugging>
+                <GenerateDebugInfo Value="False"/>
+                <StripSymbols Value="True"/>
+            </Debugging>
+            <Options>
+                <Win32>
+                    <GraphicApplication Value="True"/>
+                </Win32>
+            </Options>
+        </Linking>
+    </CompilerOptions>
+    <Debugging>
+        <Exceptions>
+            <Item>
+                <Name Value="EAbort"/>
+            </Item>
+            <Item>
+                <Name Value="EFOpenError"/>
+            </Item>
+        </Exceptions>
+    </Debugging>
+</CONFIG>

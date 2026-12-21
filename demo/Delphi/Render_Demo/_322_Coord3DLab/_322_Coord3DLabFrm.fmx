@@ -1,0 +1,247 @@
+object _322_Coord3DLabForm: T_322_Coord3DLabForm
+  Left = 0
+  Top = 0
+  Caption = 'Coord 3D Lab - Z.DrawEngine.Coord3D'
+  ClientHeight = 720
+  ClientWidth = 1600
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  OnClose = FormCloseHandler
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  OnShow = FormShow
+  object pbScene: TPaintBox
+    Align = Client
+    Position.X = 0.000000000000000000
+    Position.Y = 0.000000000000000000
+    Size.Width = 1280.000000000000000000
+    Size.Height = 720.000000000000000000
+    Size.PlatformDefault = False
+    OnPaint = pbScenePaint
+  end
+  object pnlSide: TRectangle
+    Align = Right
+    Position.X = 1280.000000000000000000
+    Position.Y = 0.000000000000000000
+    Size.Width = 320.000000000000000000
+    Size.Height = 720.000000000000000000
+    Size.PlatformDefault = False
+    object lblBrand: TLabel
+      Position.X = 22.000000000000000000
+      Position.Y = 22.000000000000000000
+      Size.Width = 276.000000000000000000
+      Size.Height = 18.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'Z.DRAWENGINE / COORD3D'
+    end
+    object lblTitle: TLabel
+      Position.X = 22.000000000000000000
+      Position.Y = 44.000000000000000000
+      Size.Width = 276.000000000000000000
+      Size.Height = 32.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'Coord 3D Lab'
+    end
+    object lblSub: TLabel
+      Position.X = 22.000000000000000000
+      Position.Y = 82.000000000000000000
+      Size.Width = 276.000000000000000000
+      Size.Height = 52.000000000000000000
+      Size.PlatformDefault = False
+      Text = 
+        'Camera projection into the 2D draw engine. Every panel is one viewport,' +
+        ' every flush is one painter sorted batch.'
+    end
+    object lineDivider: TRectangle
+      Position.X = 22.000000000000000000
+      Position.Y = 144.000000000000000000
+      Size.Width = 276.000000000000000000
+      Size.Height = 1.000000000000000000
+      Size.PlatformDefault = False
+    end
+    object lblName0: TLabel
+      Position.X = 22.000000000000000000
+      Position.Y = 164.000000000000000000
+      Size.Width = 150.000000000000000000
+      Size.Height = 16.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'ORBIT YAW'
+    end
+    object lblValue0: TLabel
+      Position.X = 172.000000000000000000
+      Position.Y = 164.000000000000000000
+      Size.Width = 126.000000000000000000
+      Size.Height = 16.000000000000000000
+      Size.PlatformDefault = False
+      Text = '38 deg'
+    end
+    object tbParam0: TTrackBar
+      Position.X = 22.000000000000000000
+      Position.Y = 184.000000000000000000
+      Size.Width = 276.000000000000000000
+      Size.Height = 26.000000000000000000
+      Size.PlatformDefault = False
+      Min = -180.000000000000000000
+      Max = 180.000000000000000000
+      Value = 38.000000000000000000
+      Frequency = 1.000000000000000000
+      OnChange = ParamChanged
+    end
+    object lblName1: TLabel
+      Position.X = 22.000000000000000000
+      Position.Y = 236.000000000000000000
+      Size.Width = 150.000000000000000000
+      Size.Height = 16.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'ORBIT PITCH'
+    end
+    object lblValue1: TLabel
+      Position.X = 172.000000000000000000
+      Position.Y = 236.000000000000000000
+      Size.Width = 126.000000000000000000
+      Size.Height = 16.000000000000000000
+      Size.PlatformDefault = False
+      Text = '20 deg'
+    end
+    object tbParam1: TTrackBar
+      Position.X = 22.000000000000000000
+      Position.Y = 256.000000000000000000
+      Size.Width = 276.000000000000000000
+      Size.Height = 26.000000000000000000
+      Size.PlatformDefault = False
+      Min = -70.000000000000000000
+      Max = 70.000000000000000000
+      Value = 20.000000000000000000
+      Frequency = 1.000000000000000000
+      OnChange = ParamChanged
+    end
+    object lblName2: TLabel
+      Position.X = 22.000000000000000000
+      Position.Y = 308.000000000000000000
+      Size.Width = 150.000000000000000000
+      Size.Height = 16.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'FIELD OF VIEW'
+    end
+    object lblValue2: TLabel
+      Position.X = 172.000000000000000000
+      Position.Y = 308.000000000000000000
+      Size.Width = 126.000000000000000000
+      Size.Height = 16.000000000000000000
+      Size.PlatformDefault = False
+      Text = '45 deg'
+    end
+    object tbParam2: TTrackBar
+      Position.X = 22.000000000000000000
+      Position.Y = 328.000000000000000000
+      Size.Width = 276.000000000000000000
+      Size.Height = 26.000000000000000000
+      Size.PlatformDefault = False
+      Min = 25.000000000000000000
+      Max = 90.000000000000000000
+      Value = 45.000000000000000000
+      Frequency = 1.000000000000000000
+      OnChange = ParamChanged
+    end
+    object lblName3: TLabel
+      Position.X = 22.000000000000000000
+      Position.Y = 380.000000000000000000
+      Size.Width = 150.000000000000000000
+      Size.Height = 16.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'ANIMATION SPEED'
+    end
+    object lblValue3: TLabel
+      Position.X = 172.000000000000000000
+      Position.Y = 380.000000000000000000
+      Size.Width = 126.000000000000000000
+      Size.Height = 16.000000000000000000
+      Size.PlatformDefault = False
+      Text = '1.00 x'
+    end
+    object tbParam3: TTrackBar
+      Position.X = 22.000000000000000000
+      Position.Y = 400.000000000000000000
+      Size.Width = 276.000000000000000000
+      Size.Height = 26.000000000000000000
+      Size.PlatformDefault = False
+      Min = 0.200000000000000000
+      Max = 2.000000000000000000
+      Value = 1.000000000000000000
+      Frequency = 0.050000000000000000
+      OnChange = ParamChanged
+    end
+    object chkAnimate: TCheckBox
+      Position.X = 22.000000000000000000
+      Position.Y = 440.000000000000000000
+      Size.Width = 200.000000000000000000
+      Size.Height = 22.000000000000000000
+      Size.PlatformDefault = False
+      IsChecked = True
+      Text = 'ANIMATE'
+      OnChange = AnimateChanged
+    end
+    object btnReset: TButton
+      Position.X = 22.000000000000000000
+      Position.Y = 474.000000000000000000
+      Size.Width = 86.000000000000000000
+      Size.Height = 34.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'RESET'
+      OnClick = btnResetClick
+    end
+    object btnSnapshot: TButton
+      Position.X = 114.000000000000000000
+      Position.Y = 474.000000000000000000
+      Size.Width = 104.000000000000000000
+      Size.Height = 34.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'SNAPSHOT'
+      OnClick = btnSnapshotClick
+    end
+    object btnExit: TButton
+      Position.X = 224.000000000000000000
+      Position.Y = 474.000000000000000000
+      Size.Width = 74.000000000000000000
+      Size.Height = 34.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'EXIT'
+      OnClick = btnExitClick
+    end
+    object lblStatus: TLabel
+      Position.X = 22.000000000000000000
+      Position.Y = 522.000000000000000000
+      Size.Width = 276.000000000000000000
+      Size.Height = 72.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'starting'
+    end
+    object lblHint: TLabel
+      Position.X = 22.000000000000000000
+      Position.Y = 600.000000000000000000
+      Size.Width = 276.000000000000000000
+      Size.Height = 40.000000000000000000
+      Size.PlatformDefault = False
+      Text = 
+        'Drag a slider to re-project every panel. SNAPSHOT writes the next _s' +
+        'hot_NN.png beside the exe.'
+    end
+    object lblLaw: TLabel
+      Position.X = 22.000000000000000000
+      Position.Y = 646.000000000000000000
+      Size.Width = 276.000000000000000000
+      Size.Height = 56.000000000000000000
+      Size.PlatformDefault = False
+      Text = 
+        'Negative z is farther away, so it projects smaller: screen size falls' +
+        ' as one over depth.'
+    end
+  end
+  object Timer1: TTimer
+    Interval = 33
+    OnTimer = Timer1Timer
+    Left = 24
+    Top = 24
+  end
+end

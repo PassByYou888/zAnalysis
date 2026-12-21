@@ -1,0 +1,107 @@
+object CVSurface: TCVSurface
+  Align = Client
+  Size.Width = 1460.000000000000000000
+  Size.Height = 980.000000000000000000
+  Size.PlatformDefault = False
+  OnResize = FrameResize
+  object Root: TLayout
+    Align = Client
+    Size.Width = 1460.000000000000000000
+    Size.Height = 980.000000000000000000
+    Size.PlatformDefault = False
+    object TopBar: TRectangle
+      Align = Top
+      Size.Width = 1460.000000000000000000
+      Size.Height = 78.000000000000000000
+      Size.PlatformDefault = False
+      object TitleLabel: TLabel
+        Position.X = 16.000000000000000000
+        Position.Y = 10.000000000000000000
+        Size.Width = 700.000000000000000000
+        Size.Height = 28.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'CVTOOL demo'
+      end
+      object SubLabel: TLabel
+        Position.X = 16.000000000000000000
+        Position.Y = 42.000000000000000000
+        Size.Width = 1000.000000000000000000
+        Size.Height = 20.000000000000000000
+        Size.PlatformDefault = False
+        Anchors = [akLeft, akTop, akRight]
+        Text = 'subtitle'
+      end
+      object RerunButton: TButton
+        Position.X = 1206.000000000000000000
+        Position.Y = 21.000000000000000000
+        Size.Width = 116.000000000000000000
+        Size.Height = 36.000000000000000000
+        Size.PlatformDefault = False
+        Anchors = [akTop, akRight]
+        Text = 'Re-run (F5)'
+        OnClick = RerunClick
+      end
+      object CloseButton: TButton
+        Position.X = 1330.000000000000000000
+        Position.Y = 21.000000000000000000
+        Size.Width = 116.000000000000000000
+        Size.Height = 36.000000000000000000
+        Size.PlatformDefault = False
+        Anchors = [akTop, akRight]
+        Text = 'Close (Esc)'
+        OnClick = CloseClick
+      end
+    end
+    object Scroll: TScrollBox
+      Align = Client
+      Size.Width = 1460.000000000000000000
+      Size.Height = 872.000000000000000000
+      Size.PlatformDefault = False
+      object BoardMat: TRectangle
+        Position.X = 0.000000000000000000
+        Position.Y = 0.000000000000000000
+        Size.Width = 1460.000000000000000000
+        Size.Height = 872.000000000000000000
+        Size.PlatformDefault = False
+        Stroke.Kind = None
+      end
+      object Shot: TImage
+        Position.X = 0.000000000000000000
+        Position.Y = 0.000000000000000000
+        Size.Width = 1460.000000000000000000
+        Size.Height = 872.000000000000000000
+        Size.PlatformDefault = False
+        WrapMode = Original
+        OnMouseDown = ShotMouseDown
+        OnMouseMove = ShotMouseMove
+        OnMouseUp = ShotMouseUp
+      end
+    end
+    object StatusBar: TRectangle
+      Align = Bottom
+      Size.Width = 1460.000000000000000000
+      Size.Height = 34.000000000000000000
+      Size.PlatformDefault = False
+      object StatusLabel: TLabel
+        Align = Client
+        Margins.Right = 320.000000000000000000
+        Size.Width = 1140.000000000000000000
+        Size.Height = 30.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'ready'
+      end
+      object HintLabel: TLabel
+        Align = Right
+        Size.Width = 320.000000000000000000
+        Size.Height = 30.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'Click a parameter chip to step it'
+      end
+    end
+  end
+  object ResizeTimer: TTimer
+    Enabled = False
+    Interval = 180
+    OnTimer = ResizeTimerTick
+  end
+end

@@ -1,0 +1,12 @@
+object DemoForm: TCV666Form
+  Left = 0
+  Top = 0
+  Caption = 'Moments: which way the blob points'
+  ClientHeight = 944
+  ClientWidth = 1460
+  Position = ScreenCenter
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  DesignerMasterStyle = 0
+end

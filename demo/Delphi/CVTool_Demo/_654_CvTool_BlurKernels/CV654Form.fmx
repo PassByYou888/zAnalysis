@@ -1,0 +1,12 @@
+object DemoForm: TCV654Form
+  Left = 0
+  Top = 0
+  Caption = 'Blur: box, gaussian, median, bilateral'
+  ClientHeight = 944
+  ClientWidth = 1460
+  Position = ScreenCenter
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  DesignerMasterStyle = 0
+end

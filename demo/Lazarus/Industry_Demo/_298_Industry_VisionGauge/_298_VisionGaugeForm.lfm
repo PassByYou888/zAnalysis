@@ -1,0 +1,576 @@
+object VisionGaugeForm: TVisionGaugeForm
+  Left = 140
+  Top = 70
+  Caption = '298 机器视觉测量台 — 亚像素测宽 / 焊盘分割'
+  ClientHeight = 840
+  ClientWidth = 1240
+  Color = 15922165
+  Constraints.MinHeight = 700
+  Constraints.MinWidth = 1080
+  Font.Charset = GB2312_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -16
+  Font.Name = 'Microsoft YaHei UI'
+  Font.Style = []
+  Position = poScreenCenter
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  OnClose = FormClose
+  OnResize = FormResize
+  OnShow = FormShow
+  TextHeight = 21
+  object PanelTop: TPanel
+    Left = 0
+    Top = 0
+    Width = 1240
+    Height = 72
+    Align = alTop
+    BevelOuter = bvNone
+    Color = clWhite
+    ParentBackground = False
+    ParentColor = False
+    TabOrder = 0
+    object LblTitle: TLabel
+      Left = 16
+      Top = 10
+      Width = 640
+      Height = 32
+      Caption = '机器视觉测量台 — 亚像素测宽 / 焊盘分割'
+      Font.Charset = GB2312_CHARSET
+      Font.Color = 2105376
+      Font.Height = -27
+      Font.Name = 'Microsoft YaHei UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+    end
+    object LblSubtitle: TLabel
+      Left = 18
+      Top = 44
+      Width = 760
+      Height = 21
+      Caption = '298 · 制造业 · 同一帧上既量尺寸又数焊盘，灰尘点必须被筛掉'
+      Font.Charset = GB2312_CHARSET
+      Font.Color = 7368816
+      Font.Height = -16
+      Font.Name = 'Microsoft YaHei UI'
+      Font.Style = []
+      ParentFont = False
+    end
+    object BtnClose: TButton
+      Left = 1136
+      Top = 20
+      Width = 88
+      Height = 32
+      Anchors = [akTop, akRight]
+      Caption = '关闭'
+      Font.Charset = GB2312_CHARSET
+      Font.Height = -16
+      Font.Name = 'Microsoft YaHei UI'
+      Font.Style = []
+      ParentFont = False
+      TabOrder = 0
+      OnClick = BtnCloseClick
+    end
+  end
+  object PanelKpi: TPanel
+    Left = 0
+    Top = 72
+    Width = 1240
+    Height = 108
+    Align = alTop
+    BevelOuter = bvNone
+    Color = 15922165
+    ParentBackground = False
+    ParentColor = False
+    TabOrder = 1
+    object Cell1: TPanel
+      Left = 4
+      Top = 4
+      Width = 300
+      Height = 100
+      Align = alLeft
+      AlignWithMargins = True
+      Anchors = [akLeft, akTop, akBottom]
+      BevelOuter = bvNone
+      BorderSpacing.Left = 4
+      BorderSpacing.Top = 4
+      BorderSpacing.Right = 4
+      BorderSpacing.Bottom = 4
+      Color = clWhite
+      ParentBackground = False
+      ParentColor = False
+      TabOrder = 0
+      object Cap1: TLabel
+        Left = 14
+        Top = 10
+        Width = 80
+        Height = 20
+        Caption = '本体宽度'
+        Font.Charset = GB2312_CHARSET
+        Font.Color = 7368816
+        Font.Height = -15
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = []
+        ParentFont = False
+      end
+      object Val1: TLabel
+        Left = 14
+        Top = 30
+        Width = 120
+        Height = 38
+        Caption = '--'
+        Font.Charset = GB2312_CHARSET
+        Font.Color = 2105376
+        Font.Height = -32
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = [fsBold]
+        ParentFont = False
+      end
+      object Det1: TLabel
+        Left = 14
+        Top = 70
+        Width = 272
+        Height = 20
+        Anchors = [akLeft, akTop, akRight]
+        AutoSize = False
+        Caption = '--'
+        Font.Charset = GB2312_CHARSET
+        Font.Color = 8421504
+        Font.Height = -15
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = []
+        ParentFont = False
+      end
+    end
+    object Cell2: TPanel
+      Left = 312
+      Top = 4
+      Width = 300
+      Height = 100
+      Align = alLeft
+      AlignWithMargins = True
+      Anchors = [akLeft, akTop, akBottom]
+      BevelOuter = bvNone
+      BorderSpacing.Left = 4
+      BorderSpacing.Top = 4
+      BorderSpacing.Right = 4
+      BorderSpacing.Bottom = 4
+      Color = clWhite
+      ParentBackground = False
+      ParentColor = False
+      TabOrder = 1
+      object Cap2: TLabel
+        Left = 14
+        Top = 10
+        Width = 80
+        Height = 20
+        Caption = '边缘强度'
+        Font.Charset = GB2312_CHARSET
+        Font.Color = 7368816
+        Font.Height = -15
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = []
+        ParentFont = False
+      end
+      object Val2: TLabel
+        Left = 14
+        Top = 30
+        Width = 160
+        Height = 38
+        Caption = '--'
+        Font.Charset = GB2312_CHARSET
+        Font.Color = 2105376
+        Font.Height = -32
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = [fsBold]
+        ParentFont = False
+      end
+      object Det2: TLabel
+        Left = 14
+        Top = 70
+        Width = 272
+        Height = 20
+        Anchors = [akLeft, akTop, akRight]
+        AutoSize = False
+        Caption = '--'
+        Font.Charset = GB2312_CHARSET
+        Font.Color = 8421504
+        Font.Height = -15
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = []
+        ParentFont = False
+      end
+    end
+    object Cell3: TPanel
+      Left = 620
+      Top = 4
+      Width = 300
+      Height = 100
+      Align = alLeft
+      AlignWithMargins = True
+      Anchors = [akLeft, akTop, akBottom]
+      BevelOuter = bvNone
+      BorderSpacing.Left = 4
+      BorderSpacing.Top = 4
+      BorderSpacing.Right = 4
+      BorderSpacing.Bottom = 4
+      Color = clWhite
+      ParentBackground = False
+      ParentColor = False
+      TabOrder = 2
+      object Cap3: TLabel
+        Left = 14
+        Top = 10
+        Width = 80
+        Height = 20
+        Caption = '焊盘数量'
+        Font.Charset = GB2312_CHARSET
+        Font.Color = 7368816
+        Font.Height = -15
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = []
+        ParentFont = False
+      end
+      object Val3: TLabel
+        Left = 14
+        Top = 30
+        Width = 90
+        Height = 38
+        Caption = '--'
+        Font.Charset = GB2312_CHARSET
+        Font.Color = 2105376
+        Font.Height = -32
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = [fsBold]
+        ParentFont = False
+      end
+      object Det3: TLabel
+        Left = 14
+        Top = 70
+        Width = 272
+        Height = 20
+        Anchors = [akLeft, akTop, akRight]
+        AutoSize = False
+        Caption = '--'
+        Font.Charset = GB2312_CHARSET
+        Font.Color = 8421504
+        Font.Height = -15
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = []
+        ParentFont = False
+      end
+    end
+    object Cell4: TPanel
+      Left = 928
+      Top = 4
+      Width = 300
+      Height = 100
+      Align = alLeft
+      AlignWithMargins = True
+      Anchors = [akLeft, akTop, akBottom]
+      BevelOuter = bvNone
+      BorderSpacing.Left = 4
+      BorderSpacing.Top = 4
+      BorderSpacing.Right = 4
+      BorderSpacing.Bottom = 4
+      Color = clWhite
+      ParentBackground = False
+      ParentColor = False
+      TabOrder = 3
+      object Cap4: TLabel
+        Left = 14
+        Top = 10
+        Width = 100
+        Height = 20
+        Caption = '最小填充率'
+        Font.Charset = GB2312_CHARSET
+        Font.Color = 7368816
+        Font.Height = -15
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = []
+        ParentFont = False
+      end
+      object Val4: TLabel
+        Left = 14
+        Top = 30
+        Width = 120
+        Height = 38
+        Caption = '--'
+        Font.Charset = GB2312_CHARSET
+        Font.Color = 2105376
+        Font.Height = -32
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = [fsBold]
+        ParentFont = False
+      end
+      object Det4: TLabel
+        Left = 14
+        Top = 70
+        Width = 272
+        Height = 20
+        Anchors = [akLeft, akTop, akRight]
+        AutoSize = False
+        Caption = '--'
+        Font.Charset = GB2312_CHARSET
+        Font.Color = 8421504
+        Font.Height = -15
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = []
+        ParentFont = False
+      end
+    end
+  end
+  object PanelBottom: TPanel
+    Left = 0
+    Top = 784
+    Width = 1240
+    Height = 56
+    Align = alBottom
+    BevelOuter = bvNone
+    Color = clWhite
+    ParentBackground = False
+    ParentColor = False
+    TabOrder = 2
+    object LblStatus: TLabel
+      Left = 436
+      Top = 18
+      Width = 788
+      Height = 21
+      Anchors = [akTop, akRight]
+      AutoSize = True
+      Caption = '就绪'
+      Font.Charset = GB2312_CHARSET
+      Font.Color = 7368816
+      Font.Height = -15
+      Font.Name = 'Microsoft YaHei UI'
+      Font.Style = []
+      ParentFont = False
+    end
+    object BtnRemeasure: TButton
+      Left = 16
+      Top = 12
+      Width = 132
+      Height = 32
+      Caption = '重新测量'
+      Font.Charset = GB2312_CHARSET
+      Font.Height = -16
+      Font.Name = 'Microsoft YaHei UI'
+      Font.Style = []
+      ParentFont = False
+      TabOrder = 0
+      OnClick = BtnRemeasureClick
+    end
+    object BtnExportCsv: TButton
+      Left = 160
+      Top = 12
+      Width = 156
+      Height = 32
+      Caption = '导出焊盘 CSV'
+      Font.Charset = GB2312_CHARSET
+      Font.Height = -16
+      Font.Name = 'Microsoft YaHei UI'
+      Font.Style = []
+      ParentFont = False
+      TabOrder = 1
+      OnClick = BtnExportCsvClick
+    end
+    object BtnAbout: TButton
+      Left = 328
+      Top = 12
+      Width = 92
+      Height = 32
+      Caption = '关于'
+      Font.Charset = GB2312_CHARSET
+      Font.Height = -16
+      Font.Name = 'Microsoft YaHei UI'
+      Font.Style = []
+      ParentFont = False
+      TabOrder = 2
+      OnClick = BtnAboutClick
+    end
+  end
+  object PanelBody: TPanel
+    Left = 0
+    Top = 180
+    Width = 1240
+    Height = 604
+    Align = alClient
+    BevelOuter = bvNone
+    Color = 15922165
+    ParentBackground = False
+    ParentColor = False
+    TabOrder = 3
+    object PanelInfo: TPanel
+      Left = 860
+      Top = 0
+      Width = 380
+      Height = 604
+      Align = alRight
+      BevelOuter = bvNone
+      Color = clWhite
+      ParentBackground = False
+      ParentColor = False
+      TabOrder = 0
+      object LblInfoTitle: TLabel
+        Left = 16
+        Top = 12
+        Width = 180
+        Height = 24
+        Caption = '这张图在说什么'
+        Font.Charset = GB2312_CHARSET
+        Font.Color = 2105376
+        Font.Height = -19
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = [fsBold]
+        ParentFont = False
+      end
+      object MemoInfo: TMemo
+        Left = 14
+        Top = 44
+        Width = 352
+        Height = 546
+        Anchors = [akLeft, akTop, akRight, akBottom]
+        BorderStyle = bsNone
+        Color = clWhite
+        Font.Charset = GB2312_CHARSET
+        Font.Color = 3355443
+        Font.Height = -15
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = []
+        Lines.Strings = (
+          '正在加载')
+        ParentFont = False
+        ReadOnly = True
+        ScrollBars = ssVertical
+        TabOrder = 0
+      end
+    end
+    object PanelCenter: TPanel
+      Left = 0
+      Top = 0
+      Width = 860
+      Height = 604
+      Align = alClient
+      BevelOuter = bvNone
+      Color = 15922165
+      ParentBackground = False
+      ParentColor = False
+      TabOrder = 1
+      object PanelStrip: TPanel
+        Left = 0
+        Top = 368
+        Width = 860
+        Height = 236
+        Align = alBottom
+        BevelOuter = bvNone
+        Color = 15922165
+        ParentBackground = False
+        ParentColor = False
+        TabOrder = 0
+        object PanelProfile: TPanel
+          Left = 0
+          Top = 0
+          Width = 400
+          Height = 236
+          Align = alLeft
+          BevelOuter = bvNone
+          Color = 15922165
+          ParentBackground = False
+          ParentColor = False
+          TabOrder = 0
+          object PaintProfile: TPaintBox
+            Left = 0
+            Top = 0
+            Width = 388
+            Height = 228
+            Align = alClient
+            AlignWithMargins = True
+            BorderSpacing.Left = 0
+            BorderSpacing.Top = 0
+            BorderSpacing.Right = 12
+            BorderSpacing.Bottom = 8
+            OnPaint = PaintProfilePaint
+          end
+        end
+        object PanelTable: TPanel
+          Left = 400
+          Top = 0
+          Width = 460
+          Height = 236
+          Align = alClient
+          BevelOuter = bvNone
+          Color = clWhite
+          ParentBackground = False
+          ParentColor = False
+          TabOrder = 1
+          object LblTableTitle: TLabel
+            Left = 12
+            Top = 8
+            Width = 300
+            Height = 21
+            Caption = '焊盘表 / 面积 ≥ 100 像素，8 连通（可选中复制）'
+            Font.Charset = GB2312_CHARSET
+            Font.Color = 2105376
+            Font.Height = -15
+            Font.Name = 'Microsoft YaHei UI'
+            Font.Style = []
+            ParentFont = False
+          end
+          object GridBlobs: TStringGrid
+            Left = 12
+            Top = 34
+            Width = 436
+            Height = 192
+            Anchors = [akLeft, akTop, akRight, akBottom]
+            ColCount = 6
+            DefaultRowHeight = 26
+            FixedCols = 0
+            RowCount = 4
+            FixedRows = 1
+            Font.Charset = GB2312_CHARSET
+            Font.Color = 3355443
+            Font.Height = -15
+            Font.Name = 'Microsoft YaHei UI'
+            Font.Style = []
+            Options = [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine, goRowSelect, goColSizing]
+            ParentFont = False
+            ScrollBars = ssNone
+            TabOrder = 0
+          end
+        end
+      end
+      object PanelFrame: TPanel
+        Left = 0
+        Top = 0
+        Width = 860
+        Height = 368
+        Align = alClient
+        BevelOuter = bvNone
+        Color = 15922165
+        ParentBackground = False
+        ParentColor = False
+        TabOrder = 1
+        object PaintFrame: TPaintBox
+          Left = 12
+          Top = 8
+          Width = 836
+          Height = 352
+          Align = alClient
+          AlignWithMargins = True
+          BorderSpacing.Left = 12
+          BorderSpacing.Top = 8
+          BorderSpacing.Right = 12
+          BorderSpacing.Bottom = 8
+          OnPaint = PaintFramePaint
+        end
+      end
+    end
+  end
+  object TimerResize: TTimer
+    Enabled = False
+    Interval = 80
+    OnTimer = TimerResizeTimer
+    Left = 8
+    Top = 8
+  end
+end

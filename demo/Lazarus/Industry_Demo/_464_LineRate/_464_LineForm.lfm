@@ -1,0 +1,440 @@
+object LineForm: TLineForm
+  Left = 0
+  Top = 0
+  Caption = '464 验布吞吐：一条线的像素预算'
+  ClientHeight = 900
+  ClientWidth = 1360
+  Color = 1708302
+  Font.Charset = DEFAULT_CHARSET
+  Font.Color = 16445675
+  Font.Height = -12
+  Font.Name = 'Microsoft YaHei UI'
+  Font.Style = []
+  KeyPreview = True
+  Position = poScreenCenter
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  OnKeyDown = FormKeyDown
+  OnResize = FormResize
+  TextHeight = 16
+  object pnlHead: TPanel
+    Left = 0
+    Top = 0
+    Width = 1360
+    Height = 66
+    Align = alTop
+    BevelOuter = bvNone
+    Color = 1708302
+    ParentBackground = False
+    ParentColor = False
+    TabOrder = 0
+    object lblTitle: TLabel
+      Left = 20
+      Top = 12
+      Width = 420
+      Height = 28
+      Caption = '464 验布吞吐：一条线每秒给每个像素多少时间'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = 16445675
+      Font.Height = -19
+      Font.Name = 'Microsoft YaHei UI'
+      Font.Style = [fsBold]
+      AutoSize = False
+      ParentFont = False
+      Transparent = True
+    end
+    object lblSub: TLabel
+      Left = 20
+      Top = 43
+      Width = 620
+      Height = 15
+      Caption = '预算、本机实测、九段分布、切条代价、布速换算；所有数字都是本机启动时测出来的'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = 12890275
+      Font.Height = -11
+      Font.Name = 'Microsoft YaHei UI'
+      AutoSize = False
+      ParentFont = False
+      Transparent = True
+    end
+    object lblBudget: TLabel
+      Left = 900
+      Top = 20
+      Width = 440
+      Height = 22
+      Alignment = taRightJustify
+      Anchors = [akTop, akRight]
+      Caption = '预算 137 Mpx/s'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = 16757951
+      Font.Height = -15
+      Font.Name = 'Microsoft YaHei UI'
+      Font.Style = [fsBold]
+      AutoSize = False
+      ParentFont = False
+      Transparent = True
+    end
+  end
+  object pnlRail: TPanel
+    Left = 0
+    Top = 66
+    Width = 168
+    Height = 754
+    Align = alLeft
+    BevelOuter = bvNone
+    Color = 2562325
+    ParentBackground = False
+    ParentColor = False
+    TabOrder = 1
+    object pg1: TSpeedButton
+      Left = 14
+      Top = 16
+      Width = 140
+      Height = 42
+      Flat = True
+      Layout = blGlyphLeft
+      Caption = '1  预算'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = 16445675
+      Font.Height = -15
+      Font.Name = 'Microsoft YaHei UI'
+      ParentFont = False
+      Tag = 0
+      OnClick = PageButtonClick
+    end
+    object pg2: TSpeedButton
+      Left = 14
+      Top = 66
+      Width = 140
+      Height = 42
+      Flat = True
+      Layout = blGlyphLeft
+      Caption = '2  趟数'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = 16445675
+      Font.Height = -15
+      Font.Name = 'Microsoft YaHei UI'
+      ParentFont = False
+      Tag = 1
+      OnClick = PageButtonClick
+    end
+    object pg3: TSpeedButton
+      Left = 14
+      Top = 116
+      Width = 140
+      Height = 42
+      Flat = True
+      Layout = blGlyphLeft
+      Caption = '3  切条'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = 16445675
+      Font.Height = -15
+      Font.Name = 'Microsoft YaHei UI'
+      ParentFont = False
+      Tag = 2
+      OnClick = PageButtonClick
+    end
+    object pg4: TSpeedButton
+      Left = 14
+      Top = 166
+      Width = 140
+      Height = 42
+      Flat = True
+      Layout = blGlyphLeft
+      Caption = '4  一条线'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = 16445675
+      Font.Height = -15
+      Font.Name = 'Microsoft YaHei UI'
+      ParentFont = False
+      Tag = 3
+      OnClick = PageButtonClick
+    end
+    object pg5: TSpeedButton
+      Left = 14
+      Top = 216
+      Width = 140
+      Height = 42
+      Flat = True
+      Layout = blGlyphLeft
+      Caption = '5  落地'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = 16445675
+      Font.Height = -15
+      Font.Name = 'Microsoft YaHei UI'
+      ParentFont = False
+      Tag = 4
+      OnClick = PageButtonClick
+    end
+    object pnlRailFoot: TPanel
+      Left = 0
+      Top = 594
+      Width = 168
+      Height = 160
+      Align = alBottom
+      BevelOuter = bvNone
+      Color = 2562325
+      ParentBackground = False
+      ParentColor = False
+      TabOrder = 0
+      object btnSavePage: TButton
+        Left = 14
+        Top = 8
+        Width = 140
+        Height = 28
+        Caption = '存本页 PNG'
+        TabOrder = 0
+        OnClick = btnSavePageClick
+      end
+      object btnSaveAll: TButton
+        Left = 14
+        Top = 44
+        Width = 140
+        Height = 28
+        Caption = '存五页 PNG'
+        TabOrder = 1
+        OnClick = btnSaveAllClick
+      end
+      object btnAbout: TButton
+        Left = 14
+        Top = 96
+        Width = 140
+        Height = 28
+        Caption = '这个演示讲什么'
+        TabOrder = 2
+        OnClick = btnAboutClick
+      end
+    end
+  end
+  object pnlKpi: TPanel
+    Left = 0
+    Top = 820
+    Width = 1360
+    Height = 80
+    Align = alBottom
+    BevelOuter = bvNone
+    Color = 2562325
+    ParentBackground = False
+    ParentColor = False
+    TabOrder = 2
+    object k1: TPanel
+      Left = 12
+      Top = 12
+      Width = 260
+      Height = 54
+      BevelOuter = bvNone
+      Color = 2562325
+      ParentBackground = False
+      ParentColor = False
+      TabOrder = 0
+      object lblK1Cap: TLabel
+        Left = 0
+        Top = 0
+        Width = 200
+        Height = 14
+        Caption = '预算（100 m/min·8K·0.1 mm/px）'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = 12890275
+        Font.Height = -11
+        Font.Name = 'Microsoft YaHei UI'
+        AutoSize = False
+        ParentFont = False
+        Transparent = True
+      end
+      object lblK1Val: TLabel
+        Left = 0
+        Top = 18
+        Width = 140
+        Height = 30
+        Caption = '137 Mpx/s'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = 16445675
+        Font.Height = -23
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = [fsBold]
+        AutoSize = False
+        ParentFont = False
+        Transparent = True
+      end
+    end
+    object k2: TPanel
+      Left = 280
+      Top = 12
+      Width = 260
+      Height = 54
+      BevelOuter = bvNone
+      Color = 2562325
+      ParentBackground = False
+      ParentColor = False
+      TabOrder = 1
+      object lblK2Cap: TLabel
+        Left = 0
+        Top = 0
+        Width = 200
+        Height = 14
+        Caption = '8192x224 整段·一次过'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = 12890275
+        Font.Height = -11
+        Font.Name = 'Microsoft YaHei UI'
+        AutoSize = False
+        ParentFont = False
+        Transparent = True
+      end
+      object lblK2Val: TLabel
+        Left = 0
+        Top = 18
+        Width = 120
+        Height = 30
+        Caption = '4797 ms'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = 16445675
+        Font.Height = -23
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = [fsBold]
+        AutoSize = False
+        ParentFont = False
+        Transparent = True
+      end
+    end
+    object k3: TPanel
+      Left = 548
+      Top = 12
+      Width = 260
+      Height = 54
+      BevelOuter = bvNone
+      Color = 2562325
+      ParentBackground = False
+      ParentColor = False
+      TabOrder = 2
+      object lblK3Cap: TLabel
+        Left = 0
+        Top = 0
+        Width = 200
+        Height = 14
+        Caption = '8192x224 切八条·并行'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = 12890275
+        Font.Height = -11
+        Font.Name = 'Microsoft YaHei UI'
+        AutoSize = False
+        ParentFont = False
+        Transparent = True
+      end
+      object lblK3Val: TLabel
+        Left = 0
+        Top = 18
+        Width = 120
+        Height = 30
+        Caption = '2797 ms'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = 16445675
+        Font.Height = -23
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = [fsBold]
+        AutoSize = False
+        ParentFont = False
+        Transparent = True
+      end
+    end
+    object k4: TPanel
+      Left = 816
+      Top = 12
+      Width = 260
+      Height = 54
+      BevelOuter = bvNone
+      Color = 2562325
+      ParentBackground = False
+      ParentColor = False
+      TabOrder = 3
+      object lblK4Cap: TLabel
+        Left = 0
+        Top = 0
+        Width = 200
+        Height = 14
+        Caption = '折成布速（8192 px 上千毫米）'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = 12890275
+        Font.Height = -11
+        Font.Name = 'Microsoft YaHei UI'
+        AutoSize = False
+        ParentFont = False
+        Transparent = True
+      end
+      object lblK4Val: TLabel
+        Left = 0
+        Top = 18
+        Width = 150
+        Height = 30
+        Caption = '0.5 m/min'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = 16757951
+        Font.Height = -23
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = [fsBold]
+        AutoSize = False
+        ParentFont = False
+        Transparent = True
+      end
+    end
+    object k5: TPanel
+      Left = 1084
+      Top = 12
+      Width = 260
+      Height = 54
+      BevelOuter = bvNone
+      Color = 2562325
+      ParentBackground = False
+      ParentColor = False
+      TabOrder = 4
+      object lblK5Cap: TLabel
+        Left = 0
+        Top = 0
+        Width = 200
+        Height = 14
+        Caption = '离预算还差'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = 12890275
+        Font.Height = -11
+        Font.Name = 'Microsoft YaHei UI'
+        AutoSize = False
+        ParentFont = False
+        Transparent = True
+      end
+      object lblK5Val: TLabel
+        Left = 0
+        Top = 18
+        Width = 120
+        Height = 30
+        Caption = '207×'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = 8503551
+        Font.Height = -23
+        Font.Name = 'Microsoft YaHei UI'
+        Font.Style = [fsBold]
+        AutoSize = False
+        ParentFont = False
+        Transparent = True
+      end
+    end
+  end
+  object pnlBody: TPanel
+    Left = 168
+    Top = 66
+    Width = 1192
+    Height = 754
+    Align = alClient
+    BevelOuter = bvNone
+    Color = 1708302
+    ParentBackground = False
+    ParentColor = False
+    TabOrder = 3
+    object pbContent: TPaintBox
+      Left = 12
+      Top = 12
+      Width = 1168
+      Height = 560
+      OnPaint = pbContentPaint
+    end
+  end
+end

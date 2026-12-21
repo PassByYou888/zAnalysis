@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <Package Version="5">
+    <Name Value="ZDrawEngineLCLOpenGL"/>
+    <Type Value="RunAndDesignTime"/>
+    <AddToProjectUsesSection Value="True"/>
+    <Author Value="Z series"/>
+    <CompilerOptions>
+      <Version Value="11"/>
+      <SearchPaths>
+        <Libraries Value="..;../..;../../h264;../../h265"/>
+        <OtherUnitFiles Value="..;../..;../../h264;../../h265"/>
+        <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)/$(LCLWidgetType)"/>
+      </SearchPaths>
+    </CompilerOptions>
+    <Description Value="Z DrawEngine OpenGL surface for LCL - TDrawEngine_OpenGL. Runtime and design time, so the class is known to the form designer."/>
+    <Version Release="1"/>
+    <Files Count="1">
+      <Item1>
+        <Filename Value="Z.DrawEngine.LCL.OpenGL.pas"/>
+        <HasRegisterProc Value="True"/>
+        <UnitName Value="Z.DrawEngine.LCL.OpenGL"/>
+      </Item1>
+    </Files>
+    <CompatibilityMode Value="True"/>
+    <RequiredPkgs Count="2">
+      <Item1>
+        <PackageName Value="LCL"/>
+      </Item1>
+      <Item2>
+        <PackageName Value="LazOpenGLContext"/>
+      </Item2>
+    </RequiredPkgs>
+    <UsageOptions>
+      <UnitPath Value="$(PkgOutDir)"/>
+    </UsageOptions>
+    <PublishOptions>
+      <Version Value="2"/>
+    </PublishOptions>
+  </Package>
+</CONFIG>

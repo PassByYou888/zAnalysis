@@ -1,0 +1,14 @@
+object DemoForm: TEffects2DMoreForm
+  Left = 0
+  Top = 0
+  Caption = '2D Effect Gallery II'
+  ClientHeight = 900
+  ClientWidth = 1440
+  Position = ScreenCenter
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  DesignerMasterStyle = 0
+end

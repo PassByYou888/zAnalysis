@@ -1,0 +1,43 @@
+# Delphi / FPC build outputs
+*.dcu
+*.dcp
+*.dcpil
+*.dsk
+*.dsm
+*.identcache
+*.local
+*.stat
+*.dbasm
+*.map
+*.o
+*.or
+*.ppu
+*.a
+*.compiled
+*.exe
+*.dll
+*.so
+*.dylib
+*.log
+*.tmp
+*.~*
+~*.*
+
+# IDE history / recovery / build folders
+__history/
+__recovery/
+Binary/
+binary/
+Temp/
+units/
+
+# Lazarus package build output
+Source/Render/LCL_Opengl/lib/
+
+
+# Editor / OS junk
+.vs/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

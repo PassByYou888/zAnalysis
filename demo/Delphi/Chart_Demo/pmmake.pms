@@ -1,0 +1,26 @@
+# zAnalysis — Chart_Demo (Delphi)
+# Regenerates every .dpr/.lpr project file in this suite with relative unit paths.
+# Usage (from anywhere):
+#   & 'D:\CoreLibrary\pascal_make_tool\bin\pmmake.exe' pmmake.pms --build --mode=Release
+
+defaults begin
+  kind        = fmx;
+  apptype     = gui;
+  scan        = on;
+  scandepth   = 4;
+  emitpaths   = on;
+  optimize    = 2;
+  debuginfo   = on;
+  modes       = Debug, Release;
+  defaultmode = Release;
+  platforms   = win64;
+  intdir      = '..\Temp\lib';
+  output      = 'Binary';
+  unitpath    = '..\..\..\Source', '..\..\..\Source\Render', '..\..\..\Source\Render\DrawInterfaceInFMX', '..\..\..\Source\Render\DrawInterfaceInVCL', '..\..\..\Source\Render\LCL_Opengl', '..\..\..\Source\Render\LCLDrawEngineControl', '..\..\..\Source\Render\LCLDrawEngineImage', '..\..\..\Source\Learn', 'Common';
+end
+
+enumerate '_*\*.dpr' as SRC begin
+  project begin
+    source = '${SRC}';
+  end
+end

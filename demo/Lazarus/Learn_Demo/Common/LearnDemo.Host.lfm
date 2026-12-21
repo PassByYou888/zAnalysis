@@ -1,0 +1,107 @@
+object LearnDemoForm: TLearnDemoForm
+  Left = 300
+  Top = 200
+  ClientHeight = 900
+  ClientWidth = 940
+  Caption = 'Learn demo'
+  Color = 2105376
+  Font.Charset = DEFAULT_CHARSET
+  Font.Color = clWhite
+  Font.Height = -15
+  Font.Name = 'Segoe UI'
+  Font.Style = []
+  OnClose = FormClose
+  OnResize = FormResize
+  Position = poScreenCenter
+  LCLVersion = '4.8.0.0'
+  object Root: TPanel
+    Left = 0
+    Top = 0
+    Width = 940
+    Height = 900
+    Align = alClient
+    BevelOuter = bvNone
+    Color = 2105376
+    ParentBackground = False
+    ParentColor = False
+    TabOrder = 0
+    object TopPanel: TPanel
+      Left = 0
+      Top = 0
+      Width = 940
+      Height = 44
+      Align = alTop
+      BevelOuter = bvNone
+      Color = 2829099
+      ParentBackground = False
+      ParentColor = False
+      TabOrder = 0
+      object TitleLabel: TLabel
+        Left = 12
+        Top = 0
+        Width = 816
+        Height = 44
+        Align = alClient
+        BorderSpacing.Left = 12
+        Caption = 'Learn demo'
+        Font.Height = -19
+        Font.Style = [fsBold]
+        Layout = tlCenter
+        ParentFont = False
+      end
+      object CloseButton: TButton
+        Left = 828
+        Top = 6
+        Width = 100
+        Height = 32
+        Align = alRight
+        BorderSpacing.Right = 12
+        BorderSpacing.Top = 6
+        Caption = 'Close'
+        OnClick = CloseButtonClick
+        TabOrder = 0
+      end
+    end
+    object InfoPanel: TPanel
+      Left = 0
+      Top = 724
+      Width = 940
+      Height = 176
+      Align = alBottom
+      BevelOuter = bvNone
+      BorderSpacing.Top = 2
+      Color = 1973790
+      ParentColor = False
+      TabOrder = 1
+      object InfoLabel: TLabel
+        Left = 10
+        Top = 8
+        Width = 920
+        Height = 160
+        Align = alClient
+        Alignment = taLeftJustify
+        AutoSize = False
+        BorderSpacing.Left = 10
+        BorderSpacing.Right = 10
+        BorderSpacing.Top = 8
+        BorderSpacing.Bottom = 8
+        Caption = 'InfoLabel'
+        Font.Color = clWhite
+        Font.Height = -15
+        Font.Name = 'Segoe UI'
+        Layout = tlTop
+        ParentFont = False
+        Transparent = True
+        WordWrap = True
+      end
+    end
+    object GLView: TDrawEngine_OpenGL
+      Left = 0
+      Top = 44
+      Width = 940
+      Height = 680
+      Align = alClient
+      Anchors = [akTop, akLeft, akRight, akBottom]
+    end
+  end
+end

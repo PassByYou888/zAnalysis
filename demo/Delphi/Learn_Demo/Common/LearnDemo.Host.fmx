@@ -1,0 +1,75 @@
+object Form: TLearnDemoForm
+  Left = 0
+  Top = 0
+  Caption = 'Learn demo'
+  ClientHeight = 900
+  ClientWidth = 940
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  DesignerMasterStyle = 0
+  object Root: TLayout
+    Align = Client
+    Size.Width = 940.000000000000000000
+    Size.Height = 900.000000000000000000
+    Size.PlatformDefault = False
+    object TopPanel: TPanel
+      Align = Top
+      Size.Width = 940.000000000000000000
+      Size.Height = 44.000000000000000000
+      Size.PlatformDefault = False
+      StyleLookup = 'panelstyle'
+      object CloseButton: TButton
+        Align = Right
+        Margins.Left = 0.000000000000000000
+        Margins.Top = 6.000000000000000000
+        Margins.Right = 12.000000000000000000
+        Margins.Bottom = 6.000000000000000000
+        Size.Width = 100.000000000000000000
+        Size.Height = 32.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'Close'
+        StyleLookup = 'buttonstyle'
+        OnClick = CloseButtonClick
+      end
+      object TitleLabel: TLabel
+        Align = Client
+        Margins.Left = 12.000000000000000000
+        Margins.Top = 0.000000000000000000
+        Margins.Right = 0.000000000000000000
+        Margins.Bottom = 0.000000000000000000
+        Size.Width = 816.000000000000000000
+        Size.Height = 44.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'Learn demo'
+        TextSettings.Font.Size = 13.000000000000000000
+        TextSettings.Font.Style = [fsBold]
+        TextSettings.HorzAlign = Leading
+        TextSettings.VertAlign = Center
+        TextSettings.WordWrap = False
+        StyledSettings = [Family, FontColor]
+      end
+    end
+    object InfoMemo: TMemo
+      Align = Bottom
+      Size.Width = 940.000000000000000000
+      Size.Height = 176.000000000000000000
+      Size.PlatformDefault = False
+      Margins.Left = 0.000000000000000000
+      Margins.Top = 0.000000000000000000
+      Margins.Right = 0.000000000000000000
+      Margins.Bottom = 0.000000000000000000
+      ReadOnly = True
+      TextSettings.Font.Size = 10.000000000000000000
+      TextSettings.WordWrap = True
+      StyleLookup = 'memostyle'
+    end
+    object Image1: TImage
+      Align = Client
+      Size.Width = 940.000000000000000000
+      Size.Height = 680.000000000000000000
+      Size.PlatformDefault = False
+      WrapMode = Stretch
+    end
+  end
+end

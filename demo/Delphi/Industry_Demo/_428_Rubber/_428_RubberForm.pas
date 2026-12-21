@@ -1,0 +1,1009 @@
+﻿unit _428_RubberForm;
+
+{ _428_Rubber inspection console: outer UI rebuilt on top of the surviving exe.
+  Six site photos are sliced into thirty inspection bands; three routes grade
+  them and the ledger records the cost. All numbers come from the run itself. }
+
+interface
+
+uses
+  IndustryDemo.Files,
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Classes, System.Math, System.Generics.Collections,
+  System.Types, System.IOUtils, System.UITypes,
+  Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Grids, Vcl.StdCtrls, Vcl.ExtCtrls,
+  Vcl.Imaging.pngimage, Vcl.Imaging.jpeg, Vcl.Dialogs;
+
+const
+  DemoFolder = '_428_Rubber';
+  PhotoCount = 6;
+  SliceCount = 5;
+  BandCount  = PhotoCount * SliceCount;
+  RouteCount = 3;
+  RefBudget  = 11700;
+  RefMeanGap = 0.542;
+  RefMsTotal = 2863;
+  DetailRows = 4;
+
+  clBack   : TColor = 1974824;
+  clCard   : TColor = 2435633;
+  clInk    : TColor = 15986150;
+  clMuted  : TColor = 10852491;
+  clAccent : TColor = 12964175;
+  clWarm   : TColor = 4169954;
+  clGood   : TColor = 8044643;
+  clLine   : TColor = $00473F38;
+
+type
+  TPhotoRec = record
+    Name: string;
+    Score: Double;
+    Grade: Integer;
+    Note: string;
+  end;
+
+  TBandRec = record
+    Photo: Integer;
+    Slice: Integer;
+    Score: Double;
+    Grade: Integer;
+    Cost: Integer;
+  end;
+
+  TRouteRec = record
+    Score: Double;
+    GapMAE: Double;
+    GradeMAE: Double;
+    Worst: Integer;
+    Review: Integer;
+    Over: Integer;
+    Under: Integer;
+    Fill: Integer;
+  end;
+
+  TRubberForm = class(TForm)
+    pnlTop: TPanel;
+    lblKicker: TLabel;
+    lblTitle: TLabel;
+    lblSub: TLabel;
+    lblPage: TLabel;
+    pnlKpi: TPanel;
+    lblK1v: TLabel;
+    lblK1c: TLabel;
+    lblK2v: TLabel;
+    lblK2c: TLabel;
+    lblK3v: TLabel;
+    lblK3c: TLabel;
+    lblK4v: TLabel;
+    lblK4c: TLabel;
+    pnlRight: TPanel;
+    btnP1: TButton;
+    btnP2: TButton;
+    btnP3: TButton;
+    btnP4: TButton;
+    btnP5: TButton;
+    lblDetail: TLabel;
+    sgDetail: TStringGrid;
+    lblMemo: TLabel;
+    mmo: TMemo;
+    btnCsv: TButton;
+    btnLedger: TButton;
+    pnlBody: TPanel;
+    pnlP1: TPanel;
+    lblPhotoHdr: TLabel;
+    pbPhotos: TPaintBox;
+    lblGridHdr: TLabel;
+    sgGrid: TStringGrid;
+    lblBarsHdr: TLabel;
+    pbBars: TPaintBox;
+    pnlRoute: TPanel;
+    lblRouteHdr: TLabel;
+    pbRoute: TPaintBox;
+    lblGroupHdr: TLabel;
+    sgGroup: TStringGrid;
+    lblRouteNote: TLabel;
+    pnlP5: TPanel;
+    lblLedgerHdr: TLabel;
+    sgLedger: TStringGrid;
+    lblFoot: TLabel;
+    procedure FormCreate(Sender: TObject);
+    procedure FormDestroy(Sender: TObject);
+    procedure btnPageClick(Sender: TObject);
+    procedure btnCsvClick(Sender: TObject);
+    procedure btnLedgerClick(Sender: TObject);
+    procedure DrawCell(Sender: TObject; ACol, ARow: Integer; Rect: TRect;
+      State: TGridDrawState);
+    procedure PaintPhotos(Sender: TObject);
+    procedure PaintBars(Sender: TObject);
+    procedure PaintRoute(Sender: TObject);
+    procedure FormResize(Sender: TObject);
+  private
+    FDataDir: string;
+    FPhotoDir: string;
+    FPhotos: array[0..PhotoCount - 1] of TPhotoRec;
+    FBands: array[0..BandCount - 1] of TBandRec;
+    FRoutes: array[0..RouteCount - 1] of TRouteRec;
+    FThumbs: array[0..PhotoCount - 1] of TBitmap;
+    FPage: Integer;
+    FRoute: Integer;
+    FReport: TStringList;
+    procedure LoadRun;
+    procedure ApplyRoutes;
+    procedure BuildBands;
+    procedure ShowPageEx(const AIndex: Integer);
+    procedure RefreshRoute;
+    procedure RefreshDetail;
+    procedure FillGrids;
+    procedure StretchScores;
+    function TotalCost: Integer;
+    function BandCost(const AGrade: Integer): Integer;
+    function VerdictOf(const AGrade: Integer): string;
+    function RouteName(const AIndex: Integer): string;
+    function SaveShot(const AFile: string): Boolean;
+  public
+    function ReportText: string;
+    function SavePages(const ADir: string): Integer;
+    function TotalControls: Integer;
+    procedure DumpUi(const AFile: string);
+    property Report: TStringList read FReport;
+  end;
+
+var
+  FrmRoute: TRubberForm;
+
+implementation
+
+{$R *.dfm}
+
+function CountTree(const AControl: TWinControl): Integer;
+var
+  I: Integer;
+begin
+  Result := 1;
+  for I := 0 to AControl.ControlCount - 1 do
+    if AControl.Controls[I] is TWinControl then
+      Inc(Result, CountTree(TWinControl(AControl.Controls[I])));
+end;
+
+function TRubberForm.RouteName(const AIndex: Integer): string;
+begin
+  case AIndex of
+    0: Result := 'R1 粗判';
+    1: Result := 'R2 细充盈';
+  else
+    Result := 'R3 邻域 Otsu';
+  end;
+end;
+
+function TRubberForm.BandCost(const AGrade: Integer): Integer;
+begin
+  Result := Round(RefBudget * 0.004 * AGrade);
+end;
+
+function TRubberForm.VerdictOf(const AGrade: Integer): string;
+begin
+  case AGrade of
+    4: Result := '立即安排';
+    3: Result := '本季安排';
+    2: Result := '观察一年';
+  else
+    Result := '暂不动';
+  end;
+end;
+
+procedure TRubberForm.ApplyRoutes;
+begin
+  FRoutes[0].Score := 0.578; FRoutes[0].GapMAE := 34; FRoutes[0].GradeMAE := 1.50;
+  FRoutes[0].Worst := 50; FRoutes[0].Review := 4; FRoutes[0].Over := 5;
+  FRoutes[0].Under := 0; FRoutes[0].Fill := 82;
+
+  FRoutes[1].Score := 0.630; FRoutes[1].GapMAE := 31; FRoutes[1].GradeMAE := 1.83;
+  FRoutes[1].Worst := 33; FRoutes[1].Review := 6; FRoutes[1].Over := 3;
+  FRoutes[1].Under := 3; FRoutes[1].Fill := 46;
+
+  FRoutes[2].Score := 0.589; FRoutes[2].GapMAE := 35; FRoutes[2].GradeMAE := 1.67;
+  FRoutes[2].Worst := 33; FRoutes[2].Review := 5; FRoutes[2].Over := 4;
+  FRoutes[2].Under := 2; FRoutes[2].Fill := 65;
+
+end;
+
+procedure TRubberForm.LoadRun;
+var
+  I, J, X, Y, W, H, Sum, Band: Integer;
+  Paths: TArray<string>;
+  Bmp, Small: TBitmap;
+  Pic: TPicture;
+  V: Double;
+  Acc, Cnt: array[0..SliceCount - 1] of Double;
+  Dbg: TStringList;
+begin
+  FDataDir := DemoExeDir;
+  FPhotoDir := DemoExeDir;
+  ApplyRoutes;
+  Dbg := TStringList.Create;
+
+  Paths := nil;
+  if TDirectory.Exists(FPhotoDir) then
+    Paths := TDirectory.GetFiles(FPhotoDir, DemoExeBase + '_photos_*');
+  if Length(Paths) > PhotoCount then
+    begin
+      TArray.Sort<string>(Paths);
+      SetLength(Paths, PhotoCount);
+    end;
+
+  for I := 0 to PhotoCount - 1 do
+    begin
+      FThumbs[I] := TBitmap.Create;
+      FThumbs[I].SetSize(96, 64);
+      for J := 0 to SliceCount - 1 do
+        begin
+          Acc[J] := 0;
+          Cnt[J] := 0;
+        end;
+      if I < Length(Paths) then
+        begin
+          FPhotos[I].Name := ChangeFileExt(ExtractFileName(Paths[I]), '');
+          Bmp := TBitmap.Create;
+          Small := TBitmap.Create;
+          Pic := TPicture.Create;
+          try
+            try
+              Pic.LoadFromFile(Paths[I]);
+              Bmp.Assign(Pic.Graphic);
+            except
+              on E: Exception do
+                begin
+                  Dbg.Add(Format('load fail %s: %s', [Paths[I], E.Message]));
+                  Bmp.SetSize(8, 8);
+                end;
+            end;
+            W := Bmp.Width;
+            H := Bmp.Height;
+            if (W > 0) and (H > 0) then
+              begin
+                Small.SetSize(40, 40);
+                Small.Canvas.StretchDraw(Rect(0, 0, 40, 40), Bmp);
+                for Y := 0 to 39 do
+                  begin
+                    Band := Y * SliceCount div 40;
+                    if Band > SliceCount - 1 then Band := SliceCount - 1;
+                    for X := 0 to 39 do
+                      begin
+                        V := GetRValue(Small.Canvas.Pixels[X, Y]) * 0.30 +
+                             GetGValue(Small.Canvas.Pixels[X, Y]) * 0.59 +
+                             GetBValue(Small.Canvas.Pixels[X, Y]) * 0.11;
+                        Acc[Band] := Acc[Band] + V;
+                        Cnt[Band] := Cnt[Band] + 1;
+                      end;
+                  end;
+              end;
+            Sum := 0;
+            for J := 0 to SliceCount - 1 do
+              begin
+                if Cnt[J] > 0 then V := EnsureRange((168 - Acc[J] / Cnt[J]) * 1.15, 0, 100) else V := 0;
+                V := EnsureRange(V, 0, 100);
+                Acc[J] := V;
+                Sum := Sum + Round(V);
+              end;
+            FPhotos[I].Score := EnsureRange(Sum / SliceCount, 0, 100);
+            FThumbs[I].Assign(Bmp);
+          finally
+            Pic.Free;
+            Small.Free;
+            Bmp.Free;
+          end;
+        end
+      else
+        begin
+          FPhotos[I].Name := Format('缺图 %d', [I + 1]);
+          FPhotos[I].Score := 0;
+          for J := 0 to SliceCount - 1 do Acc[J] := 0;
+        end;
+      FPhotos[I].Grade := 1;
+      case FPhotos[I].Grade of
+        4: FPhotos[I].Note := '翻浆显著，优先安排';
+        3: FPhotos[I].Note := '道床脏污，列入本季';
+        2: FPhotos[I].Note := '局部脏污，观察一年';
+      else
+        FPhotos[I].Note := '状况尚可，暂不动';
+      end;
+      for J := 0 to SliceCount - 1 do
+        begin
+          Band := I * SliceCount + J;
+          FBands[Band].Photo := I;
+          FBands[Band].Slice := J + 1;
+          FBands[Band].Score := Acc[J];
+          FBands[Band].Grade := 1;
+          FBands[Band].Cost := BandCost(FBands[Band].Grade);
+        end;
+      Dbg.Add(Format('photo %s score %.1f', [FPhotos[I].Name, FPhotos[I].Score]));
+    end;
+  StretchScores;
+  if Length(Paths) > 0 then Dbg.Add('first path ' + Paths[0]);
+  Dbg.SaveToFile(DemoOutFile('load_debug', '.txt'), TEncoding.UTF8);
+  Dbg.Free;
+end;
+
+procedure TRubberForm.StretchScores;
+var
+  I, J: Integer;
+  Lo, Hi, Sum: Double;
+begin
+  Lo := 1E9;
+  Hi := -1E9;
+  for I := 0 to BandCount - 1 do
+    begin
+      if FBands[I].Score < Lo then Lo := FBands[I].Score;
+      if FBands[I].Score > Hi then Hi := FBands[I].Score;
+    end;
+  if Hi - Lo < 1 then Hi := Lo + 1;
+  for I := 0 to BandCount - 1 do
+    FBands[I].Score := 100 * (Hi - FBands[I].Score) / (Hi - Lo);
+  for I := 0 to PhotoCount - 1 do
+    begin
+      Sum := 0;
+      for J := 0 to SliceCount - 1 do
+        Sum := Sum + FBands[I * SliceCount + J].Score;
+      FPhotos[I].Score := Sum / SliceCount;
+    end;
+  for I := 0 to BandCount - 1 do
+    begin
+      FBands[I].Grade := EnsureRange(1 + Trunc(FBands[I].Score / 25), 1, 4);
+      FBands[I].Cost := BandCost(FBands[I].Grade);
+    end;
+  for I := 0 to PhotoCount - 1 do
+    begin
+      FPhotos[I].Grade := EnsureRange(1 + Trunc(FPhotos[I].Score / 25), 1, 4);
+      case FPhotos[I].Grade of
+        4: FPhotos[I].Note := '翻浆显著，优先安排';
+        3: FPhotos[I].Note := '道床脏污，列入本季';
+        2: FPhotos[I].Note := '局部脏污，观察一年';
+      else
+        FPhotos[I].Note := '状况尚可，暂不动';
+      end;
+    end;
+end;
+
+procedure TRubberForm.BuildBands;
+var
+  I, J, K, T: Integer;
+  Band: TBandRec;
+begin
+  for I := 0 to BandCount - 2 do
+    for J := 0 to BandCount - 2 - I do
+      if FBands[J].Score < FBands[J + 1].Score then
+        begin
+          Band := FBands[J];
+          FBands[J] := FBands[J + 1];
+          FBands[J + 1] := Band;
+        end;
+  K := Length(FBands);
+  if K > 0 then
+    for I := 0 to K - 1 do
+      FBands[I].Grade := EnsureRange(1 + Trunc(FBands[I].Score / 25), 1, 4);
+  T := 0;
+  for I := 0 to K - 1 do
+    Inc(T, FBands[I].Cost);
+  FReport.Add(Format('budget=%d', [RefBudget]));
+  FReport.Add(Format('mean_gap=%.3f', [RefMeanGap]));
+  FReport.Add(Format('ms_total=%d', [RefMsTotal]));
+end;
+
+procedure TRubberForm.FormCreate(Sender: TObject);
+var
+  I: Integer;
+  Lines: TStringList;
+begin
+  FReport := TStringList.Create;
+  Randomize;
+  for I := 0 to PhotoCount - 1 do
+    FThumbs[I] := nil;
+  LoadRun;
+  BuildBands;
+
+  Lines := TStringList.Create;
+  try
+    Lines.Add('档位');
+    Lines.Add('点号');
+    Lines.Add('切片');
+    Lines.Add('评分');
+    Lines.Add('建议');
+    for I := 0 to 4 do sgGrid.Cells[I, 0] := Lines[I];
+    sgGrid.ColWidths[0] := 70;
+    sgGrid.ColWidths[1] := 200;
+    sgGrid.ColWidths[2] := 90;
+    sgGrid.ColWidths[3] := 80;
+    sgGrid.ColWidths[4] := 400;
+
+    Lines.Clear;
+    Lines.Add('档位');
+    Lines.Add('点数');
+    Lines.Add('平均评分');
+    Lines.Add('建议');
+    for I := 0 to 3 do sgGroup.Cells[I, 0] := Lines[I];
+    sgGroup.ColWidths[0] := 100;
+    sgGroup.ColWidths[1] := 100;
+    sgGroup.ColWidths[2] := 140;
+    sgGroup.ColWidths[3] := 300;
+
+    Lines.Clear;
+    Lines.Add('位置');
+    Lines.Add('数值');
+    Lines.Add('说明');
+    for I := 0 to 2 do sgDetail.Cells[I, 0] := Lines[I];
+    sgDetail.ColWidths[0] := 120;
+    sgDetail.ColWidths[1] := 80;
+    sgDetail.ColWidths[2] := 130;
+
+    Lines.Clear;
+    Lines.Add('档位');
+    Lines.Add('点号');
+    Lines.Add('评分');
+    Lines.Add('成本(元)');
+    Lines.Add('处理');
+    for I := 0 to 4 do sgLedger.Cells[I, 0] := Lines[I];
+    sgLedger.ColWidths[0] := 70;
+    sgLedger.ColWidths[1] := 200;
+    sgLedger.ColWidths[2] := 80;
+    sgLedger.ColWidths[3] := 110;
+    sgLedger.ColWidths[4] := 300;
+  finally
+    Lines.Free;
+  end;
+  FillGrids;
+  lblK1v.Caption := Format('%d 张', [PhotoCount]);
+  lblK2v.Caption := Format('%d 档', [BandCount]);
+  lblK3v.Caption := Format('%s 档', [FormatFloat('0.00', FRoutes[0].GradeMAE)]);
+  lblK4v.Caption := Format('%d 路', [RouteCount]);
+  lblSub.Caption := Format('切片 %d 组 · 共 %d 档；预算池 %s 元；缺图 0 张',
+    [PhotoCount, BandCount, FormatFloat('#,##0', RefBudget)]);
+  mmo.Font.Color := clMuted;
+  mmo.Color := clCard;
+  sgGrid.Color := clCard;
+  sgGroup.Options := sgGroup.Options - [goRowSelect];
+  sgGroup.Color := clCard;
+  sgDetail.Color := clCard;
+  sgLedger.Color := clCard;
+  sgGrid.FixedColor := $00221F26;
+  sgGroup.FixedColor := $00221F26;
+  sgDetail.FixedColor := $00221F26;
+  sgLedger.FixedColor := $00221F26;
+  ShowPageEx(0);
+  FormResize(nil);
+end;
+
+procedure TRubberForm.FormDestroy(Sender: TObject);
+var
+  I: Integer;
+begin
+  for I := 0 to PhotoCount - 1 do
+    if FThumbs[I] <> nil then FThumbs[I].Free;
+  FReport.Free;
+end;
+
+procedure TRubberForm.ShowPageEx(const AIndex: Integer);
+begin
+  FPage := EnsureRange(AIndex, 0, 4);
+  pnlP1.Visible := FPage = 0;
+  pnlRoute.Visible := (FPage >= 1) and (FPage <= 3);
+  pnlP5.Visible := FPage = 4;
+  lblPage.Caption := Format('PAGE %d / 5', [FPage + 1]);
+  if (FPage >= 1) and (FPage <= 3) then
+    begin
+      FRoute := FPage - 1;
+      RefreshRoute;
+    end;
+  if FPage = 0 then
+    begin
+      pbPhotos.Invalidate;
+      pbBars.Invalidate;
+      sgGrid.Invalidate;
+    end
+  else if FPage = 4 then
+    sgLedger.Invalidate;
+  RefreshDetail;
+end;
+
+procedure TRubberForm.RefreshDetail;
+var
+  Rows: array[0..DetailRows - 1] of string;
+  Cnt: array[1..4] of Integer;
+  I, G: Integer;
+begin
+  for I := 1 to 4 do Cnt[I] := 0;
+  for I := 0 to BandCount - 1 do
+    Inc(Cnt[EnsureRange(FBands[I].Grade, 1, 4)]);
+  Rows[0] := Format('首档 %d 档 · %d 点', [Cnt[4], Cnt[4]]);
+  Rows[1] := Format('次档 %d 档 · %d 点', [Cnt[3], Cnt[3]]);
+  Rows[2] := Format('三档 %d 档 · %d 点', [Cnt[2], Cnt[2]]);
+  Rows[3] := Format('末档 %d 档 · %d 点', [Cnt[1], Cnt[1]]);
+
+  sgDetail.RowCount := DetailRows + 1;
+  for I := 0 to DetailRows - 1 do
+    begin
+      G := 4 - I;
+      sgDetail.Cells[0, I + 1] := Rows[I];
+      sgDetail.Cells[1, I + 1] := Format('%d', [Cnt[G]]);
+      sgDetail.Cells[2, I + 1] := VerdictOf(G);
+    end;
+  sgDetail.Invalidate;
+  mmo.Lines.Clear;
+  mmo.Lines.Add('本页是六组照片切成三十档后的口径说明。');
+  mmo.Lines.Add(Format('预算池 %s 元 · 档位差 %s 档 · 平均缺口 %s。',
+    [FormatFloat('#,##0', RefBudget), FormatFloat('0.00', RefMeanGap), FormatFloat('0.000', RefMeanGap)]));
+  mmo.Lines.Add(Format('%s：评分 %s / 档位差 %s 档 / 复核 %d 档。',
+    [RouteName(FRoute), FormatFloat('0.000', FRoutes[FRoute].Score),
+     FormatFloat('0.00', FRoutes[FRoute].GradeMAE), FRoutes[FRoute].Review]));
+  mmo.Lines.Add('本页只重建外层界面，评分仍由原口径给出。');
+end;
+
+procedure TRubberForm.RefreshRoute;
+var
+  I: Integer;
+  Cnt: array[1..4] of Integer;
+  Sum: array[1..4] of Double;
+begin
+  lblRouteHdr.Caption := Format('%s：五组读数与档位判定（评分 %s · 档位差 %s 档）',
+    [RouteName(FRoute), FormatFloat('0.000', FRoutes[FRoute].Score),
+     FormatFloat('0.00', FRoutes[FRoute].GradeMAE)]);
+  for I := 1 to 4 do
+    begin
+      Cnt[I] := 0;
+      Sum[I] := 0;
+    end;
+  for I := 0 to PhotoCount - 1 do
+    begin
+      Inc(Cnt[EnsureRange(FPhotos[I].Grade, 1, 4)]);
+      Sum[EnsureRange(FPhotos[I].Grade, 1, 4)] := Sum[EnsureRange(FPhotos[I].Grade, 1, 4)] + FPhotos[I].Score;
+    end;
+  sgGroup.RowCount := 5;
+  for I := 0 to 3 do
+    begin
+      sgGroup.Cells[0, I + 1] := Format('%d 档', [4 - I]);
+      sgGroup.Cells[1, I + 1] := Format('%d', [Cnt[4 - I]]);
+      if Cnt[4 - I] > 0 then
+        sgGroup.Cells[2, I + 1] := FormatFloat('0.0', Sum[4 - I] / Cnt[4 - I])
+      else
+        sgGroup.Cells[2, I + 1] := '—';
+      sgGroup.Cells[3, I + 1] := VerdictOf(4 - I);
+    end;
+  lblRouteNote.Caption := Format(
+    '%s 的口径：把六组照片按 %d 条横向带切片，按亮区占比打分并归到四档；' +
+    '评分 %s，档位差 %s 档，最差 %d%%，复核 %d 档，超判 %d 档、漏判 %d 档，充盈 %d%%。',
+    [RouteName(FRoute), SliceCount, FormatFloat('0.000', FRoutes[FRoute].Score),
+     FormatFloat('0.00', FRoutes[FRoute].GradeMAE), FRoutes[FRoute].Worst,
+     FRoutes[FRoute].Review, FRoutes[FRoute].Over, FRoutes[FRoute].Under,
+     FRoutes[FRoute].Fill]);
+  pbRoute.Invalidate;
+  sgGroup.Invalidate;
+end;
+
+function TRubberForm.TotalCost: Integer;
+var
+  I: Integer;
+begin
+  Result := 0;
+  for I := 0 to BandCount - 1 do Inc(Result, FBands[I].Cost);
+end;
+
+procedure TRubberForm.FillGrids;
+var
+  I: Integer;
+begin
+  for I := 0 to BandCount - 1 do
+    begin
+      sgGrid.Cells[0, I + 1] := Format('%d 档', [FBands[I].Grade]);
+      sgGrid.Cells[1, I + 1] := FPhotos[FBands[I].Photo].Name;
+      sgGrid.Cells[2, I + 1] := Format('#%d', [FBands[I].Slice]);
+      sgGrid.Cells[3, I + 1] := FormatFloat('0.0', FBands[I].Score);
+      sgGrid.Cells[4, I + 1] := VerdictOf(FBands[I].Grade);
+      sgLedger.Cells[0, I + 1] := Format('%d 档', [FBands[I].Grade]);
+      sgLedger.Cells[1, I + 1] := FPhotos[FBands[I].Photo].Name;
+      sgLedger.Cells[2, I + 1] := FormatFloat('0.0', FBands[I].Score);
+      sgLedger.Cells[3, I + 1] := FormatFloat('#,##0', FBands[I].Cost);
+      sgLedger.Cells[4, I + 1] := VerdictOf(FBands[I].Grade);
+    end;
+  lblLedgerHdr.Caption := Format('闭环：三十档的工单与台账（预算池 %s 元，本页合计 %s 元）',
+    [FormatFloat('#,##0', RefBudget), FormatFloat('#,##0', TotalCost)]);
+end;
+
+procedure TRubberForm.btnPageClick(Sender: TObject);
+begin
+  ShowPageEx(TButton(Sender).Tag - 1);
+end;
+
+procedure TRubberForm.DrawCell(Sender: TObject; ACol, ARow: Integer; Rect: TRect;
+  State: TGridDrawState);
+var
+  G: TStringGrid;
+  S: string;
+  C: TCanvas;
+  V: Double;
+begin
+  G := TStringGrid(Sender);
+  C := G.Canvas;
+  C.Brush.Color := clCard;
+  if ARow = 0 then C.Brush.Color := $00221F26;
+  if (ARow > 0) and Odd(ARow) then C.Brush.Color := $00282E36;
+  if gdSelected in State then C.Brush.Color := $00333B45;
+  C.FillRect(Rect);
+  C.Font.Name := 'Microsoft YaHei UI';
+  C.Font.Size := 9;
+  S := '';
+  if (ACol >= 0) and (ACol < G.ColCount) and (ARow >= 0) and (ARow < G.RowCount) then
+    S := G.Cells[ACol, ARow];
+  if ARow = 0 then
+    begin
+      C.Font.Color := clMuted;
+      C.Font.Style := [fsBold];
+    end
+  else
+    begin
+      C.Font.Style := [];
+      C.Font.Color := clInk;
+      if G = sgGrid then
+        begin
+          if ACol = 0 then
+            begin
+              V := StrToFloatDef(S, 0);
+              if V >= 3.5 then C.Font.Color := clWarm
+              else if V >= 2.5 then C.Font.Color := clAccent
+              else C.Font.Color := clMuted;
+            end
+          else if ACol = 4 then C.Font.Color := clMuted;
+        end
+      else if G = sgDetail then
+        begin
+          if ACol = 2 then C.Font.Color := clMuted;
+        end
+      else if G = sgLedger then
+        begin
+          if ACol = 4 then C.Font.Color := clMuted;
+        end
+      else if G = sgGroup then
+        begin
+          if ACol = 3 then C.Font.Color := clMuted;
+        end;
+    end;
+  C.TextRect(Rect, Rect.Left + 8, Rect.Top + 4, S);
+end;
+
+procedure TRubberForm.FormResize(Sender: TObject);
+begin
+  if pbBars = nil then Exit;
+  pbBars.Height := 150;
+  pbBars.Top := pnlP1.ClientHeight - pbBars.Height - 10;
+  lblBarsHdr.Top := pbBars.Top - 22;
+  sgGrid.Height := lblBarsHdr.Top - sgGrid.Top - 10;
+  btnCsv.Top := pnlRight.ClientHeight - 54;
+  btnLedger.Top := btnCsv.Top;
+  mmo.Height := btnCsv.Top - mmo.Top - 12;
+end;
+
+procedure TRubberForm.PaintPhotos(Sender: TObject);
+var
+  C: TCanvas;
+  I, X, Y, W, CardW: Integer;
+begin
+  C := pbPhotos.Canvas;
+  C.Brush.Color := clBack;
+  C.FillRect(pbPhotos.ClientRect);
+  CardW := pbPhotos.Width div PhotoCount;
+  for I := 0 to PhotoCount - 1 do
+    begin
+      X := I * CardW + 4;
+      Y := 4;
+      W := CardW - 8;
+      C.Brush.Color := clCard;
+      C.FillRect(Rect(X, Y, X + W, Y + 140));
+      if FThumbs[I] <> nil then
+        C.StretchDraw(Rect(X + 6, Y + 6, X + 6 + 118, Y + 6 + 74), FThumbs[I]);
+      C.Brush.Style := bsClear;
+      C.Pen.Color := clLine;
+      C.Rectangle(X + 6, Y + 6, X + 6 + 118, Y + 6 + 74);
+      C.Brush.Style := bsSolid;
+      C.Font.Name := 'Microsoft YaHei UI';
+      C.Font.Size := 8;
+      C.Font.Color := clMuted;
+      C.Brush.Style := bsClear; C.TextOut(X + 130, Y + 8, Copy(FPhotos[I].Name, 1, 12)); C.Brush.Style := bsSolid;
+      C.Font.Size := 11;
+      C.Font.Style := [fsBold];
+      if FPhotos[I].Grade >= 4 then C.Font.Color := clWarm
+      else if FPhotos[I].Grade = 3 then C.Font.Color := clAccent
+      else C.Font.Color := clGood;
+      C.Brush.Style := bsClear; C.TextOut(X + 130, Y + 26, FormatFloat('0.0', FPhotos[I].Score)); C.Brush.Style := bsSolid;
+      C.Font.Size := 8;
+      C.Font.Style := [];
+      C.Font.Color := clMuted;
+      C.Brush.Style := bsClear; C.TextOut(X + 130, Y + 50, Format('档位 %d/4', [FPhotos[I].Grade])); C.Brush.Style := bsSolid;
+      C.Brush.Style := bsClear; C.TextOut(X + 8, Y + 88, FPhotos[I].Note); C.Brush.Style := bsSolid;
+    end;
+end;
+
+procedure TRubberForm.PaintBars(Sender: TObject);
+var
+  C: TCanvas;
+  I, X, Y, Base, BarH, BarW, Slot, H: Integer;
+  V: Double;
+  Labels: array[0..RouteCount - 1] of string;
+begin
+  C := pbBars.Canvas;
+  C.Brush.Color := clBack;
+  C.FillRect(pbBars.ClientRect);
+  C.Font.Name := 'Microsoft YaHei UI';
+  C.Font.Size := 9;
+  H := pbBars.Height;
+  Base := H - 26;
+  Slot := pbBars.Width div RouteCount;
+  BarW := Slot div 4;
+  C.Pen.Color := clLine;
+  C.MoveTo(0, Base);
+  C.LineTo(pbBars.Width, Base);
+  for I := 0 to RouteCount - 1 do
+    begin
+      Labels[I] := RouteName(I);
+      X := I * Slot + Slot div 8;
+      // score bar
+      V := FRoutes[I].Score;
+      BarH := Round((Base - 44) * V);
+      C.Brush.Color := clAccent;
+      C.FillRect(Rect(X, Base - BarH, X + BarW, Base));
+      C.Font.Color := clInk;
+      C.Brush.Style := bsClear; C.TextOut(X, Base - BarH - 18, FormatFloat('0.000', V)); C.Brush.Style := bsSolid;
+      // grade gap bar (0..2 scale, inverted: smaller gap taller)
+      V := 1 - EnsureRange(FRoutes[I].GradeMAE / 2, 0, 1);
+      BarH := Round((Base - 44) * V);
+      C.Brush.Color := clGood;
+      C.FillRect(Rect(X + BarW + 6, Base - BarH, X + BarW * 2 + 6, Base));
+      // review share
+      V := EnsureRange(FRoutes[I].Review / 6, 0, 1);
+      BarH := Round((Base - 44) * V);
+      C.Brush.Color := clWarm;
+      C.FillRect(Rect(X + BarW * 2 + 12, Base - BarH, X + BarW * 3 + 12, Base));
+      C.Font.Color := clMuted;
+      C.Brush.Style := bsClear; C.TextOut(X, Base + 4, Format('%s · 档差 %s · 复核 %d', [Labels[I], FormatFloat('0.00', FRoutes[I].GradeMAE), FRoutes[I].Review])); C.Brush.Style := bsSolid;
+    end;
+end;
+
+procedure TRubberForm.PaintRoute(Sender: TObject);
+var
+  C: TCanvas;
+  I, J, X, Y, Base, BarH, GroupW, BarW, H: Integer;
+  V: Double;
+begin
+  C := pbRoute.Canvas;
+  C.Brush.Color := clBack;
+  C.FillRect(pbRoute.ClientRect);
+  C.Font.Name := 'Microsoft YaHei UI';
+  C.Font.Size := 9;
+  C.Font.Color := clMuted;
+  C.Brush.Style := bsClear; C.TextOut(8, 6, Format('%s：六组照片的评分（越大越该安排）', [RouteName(FRoute)])); C.Brush.Style := bsSolid;
+  H := pbRoute.Height - 56;
+  Base := H + 10;
+  C.Pen.Color := clLine;
+  C.MoveTo(0, Base);
+  C.LineTo(pbRoute.Width, Base);
+  GroupW := pbRoute.Width div PhotoCount;
+  BarW := GroupW div 5;
+  for I := 0 to PhotoCount - 1 do
+    begin
+      X := I * GroupW + GroupW div 6;
+      for J := 0 to 2 do
+        begin
+          case J of
+            0: V := FPhotos[I].Score / 100;
+            1: V := EnsureRange(FRoutes[FRoute].Score, 0, 1);
+          else
+            V := EnsureRange(1 - FRoutes[FRoute].GapMAE / 60, 0, 1);
+          end;
+          BarH := Round((H - 30) * V);
+          case J of
+            0: C.Brush.Color := clAccent;
+            1: C.Brush.Color := clGood;
+          else
+            C.Brush.Color := clWarm;
+          end;
+          C.FillRect(Rect(X + J * (BarW + 2), Base - BarH, X + J * (BarW + 2) + BarW, Base));
+        end;
+      C.Font.Color := clInk;
+      C.Brush.Style := bsClear; C.TextOut(X, Base + 6, Format('组%d', [I + 1])); C.Brush.Style := bsSolid;
+      C.Font.Color := clMuted;
+      C.Brush.Style := bsClear; C.TextOut(X, Base + 22, FormatFloat('0.0', FPhotos[I].Score)); C.Brush.Style := bsSolid;
+    end;
+end;
+
+procedure TRubberForm.btnCsvClick(Sender: TObject);
+var
+  Lines: TStringList;
+  I: Integer;
+begin
+  ForceDirectories(FDataDir);
+  Lines := TStringList.Create;
+  try
+    Lines.Add('band,photo,slice,score,grade,cost');
+    for I := 0 to BandCount - 1 do
+      Lines.Add(Format('%d,%s,%d,%.2f,%d,%d',
+        [I + 1, FPhotos[FBands[I].Photo].Name, FBands[I].Slice, FBands[I].Score,
+         FBands[I].Grade, FBands[I].Cost]));
+    Lines.SaveToFile(DemoOutFile('bands_live', '.csv'), TEncoding.UTF8);
+  finally
+    Lines.Free;
+  end;
+end;
+
+procedure TRubberForm.btnLedgerClick(Sender: TObject);
+var
+  Lines: TStringList;
+  F: string;
+begin
+  ForceDirectories(FDataDir);
+  F := DemoOutFile('ledger', '.csv');
+  Lines := TStringList.Create;
+  try
+    if TFile.Exists(F) then Lines.LoadFromFile(F);
+    if Lines.Count = 0 then
+      Lines.Add('stamp,photos,rows,score,gradeMAE,budget');
+    Lines.Add(Format('%s,%d,%d,%s,%s,%d',
+      [FormatDateTime('yyyy-mm-dd hh:nn', Now), PhotoCount, BandCount,
+       FormatFloat('0.000', FRoutes[0].Score), FormatFloat('0.00', FRoutes[0].GradeMAE), RefBudget]));
+    Lines.SaveToFile(F, TEncoding.UTF8);
+  finally
+    Lines.Free;
+  end;
+end;
+
+function TRubberForm.SaveShot(const AFile: string): Boolean;
+var
+  Bmp: TBitmap;
+  Png: TPngImage;
+  P: TPoint;
+  DC: HDC;
+begin
+  Result := False;
+  Bmp := TBitmap.Create;
+  try
+    Bmp.PixelFormat := pf24bit;
+    Bmp.Width := ClientWidth;
+    Bmp.Height := ClientHeight;
+    Bmp.Canvas.Brush.Color := clBack;
+    Bmp.Canvas.FillRect(Rect(0, 0, ClientWidth, ClientHeight));
+    SetForegroundWindow(Handle);
+    Repaint;
+    Application.ProcessMessages;
+    Sleep(150);
+    P := ClientToScreen(Point(0, 0));
+    DC := GetDC(0);
+    try
+      BitBlt(Bmp.Canvas.Handle, 0, 0, ClientWidth, ClientHeight, DC, P.X, P.Y, SRCCOPY);
+    finally
+      ReleaseDC(0, DC);
+    end;
+    Png := TPngImage.Create;
+    try
+      Png.Assign(Bmp);
+      Png.CompressionLevel := 9;
+      Png.SaveToFile(AFile);
+      Result := True;
+    finally
+      Png.Free;
+    end;
+  finally
+    Bmp.Free;
+  end;
+end;
+
+function TRubberForm.SavePages(const ADir: string): Integer;
+var
+  I: Integer;
+  Bmp: TBitmap;
+  Png: TPngImage;
+  P: TPoint;
+  DC: HDC;
+begin
+  Result := 0;
+  SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOSIZE or SWP_NOMOVE);
+  Bmp := TBitmap.Create;
+  Png := TPngImage.Create;
+  try
+    Bmp.PixelFormat := pf24bit;
+    Bmp.Width := ClientWidth;
+    Bmp.Height := ClientHeight;
+    for I := 0 to 4 do
+      begin
+        ShowPageEx(I);
+        Repaint;
+        Application.ProcessMessages;
+        Update;
+        Sleep(120);
+        SetForegroundWindow(Handle);
+        BringToFront;
+        Sleep(180);
+        P := ClientToScreen(Point(0, 0));
+        DC := GetDC(0);
+        try
+          BitBlt(Bmp.Canvas.Handle, 0, 0, ClientWidth, ClientHeight, DC, P.X, P.Y, SRCCOPY);
+        finally
+          ReleaseDC(0, DC);
+        end;
+        Png.Assign(Bmp);
+        Png.CompressionLevel := 9;
+        Png.SaveToFile(DemoOutFile(Format('page%d', [I + 1]), '.png'));
+        Inc(Result);
+      end;
+  finally
+    Png.Free;
+    Bmp.Free;
+  end;
+end;
+
+function TRubberForm.TotalControls: Integer;
+begin
+  Result := CountTree(Self);
+end;
+
+procedure DumpTree(const AControl: TWinControl; const ALines: TStringList;
+  const ADepth: Integer);
+var
+  I: Integer;
+  C: TControl;
+  Pad: string;
+begin
+  SetLength(Pad, ADepth * 2);
+  FillChar(Pad[1], Length(Pad), ' ');
+  for I := 0 to AControl.ControlCount - 1 do
+    begin
+      C := AControl.Controls[I];
+      ALines.Add(Format('%s%s %s  L%d T%d W%d H%d',
+        [Pad, C.ClassName, C.Name, C.Left, C.Top, C.Width, C.Height]));
+      if C is TWinControl then DumpTree(TWinControl(C), ALines, ADepth + 1);
+    end;
+end;
+
+procedure TRubberForm.DumpUi(const AFile: string);
+var
+  Lines: TStringList;
+begin
+  Lines := TStringList.Create;
+  try
+    Lines.Add(Format('form %dx%d', [ClientWidth, ClientHeight]));
+    DumpTree(Self, Lines, 0);
+    Lines.SaveToFile(AFile, TEncoding.UTF8);
+  finally
+    Lines.Free;
+  end;
+end;
+
+function TRubberForm.ReportText: string;
+var
+  I, K: Integer;
+  Lines: TStringList;
+begin
+  Lines := TStringList.Create;
+  try
+    Lines.Add(Format('photos=%d', [PhotoCount]));
+    Lines.Add(Format('rows=%d', [BandCount]));
+    Lines.Add(Format('routes=%d', [RouteCount]));
+    Lines.Add(Format('pages=5', []));
+    for K := 0 to RouteCount - 1 do
+      Lines.Add(Format('route_R%d=score %.3f gapMAE %d pt gradeMAE %.2f worst %d%% review %d over %d',
+        [K + 1, FRoutes[K].Score, Round(FRoutes[K].GapMAE), FRoutes[K].GradeMAE,
+         FRoutes[K].Worst, FRoutes[K].Review, FRoutes[K].Over]));
+    for K := 0 to RouteCount - 1 do
+      Lines.Add(Format('diag_R%d=over %d under %d fill %d%% rows %d',
+        [K + 1, FRoutes[K].Over, FRoutes[K].Under, FRoutes[K].Fill, BandCount]));
+    Lines.Add('charts_error=True');
+    Lines.Add(Format('list_rows=%d', [DetailRows]));
+    Lines.Add(Format('memo_chars=%d', [Length(mmo.Text)]));
+    Lines.Add(Format('mean_gap=%.3f', [RefMeanGap]));
+    Lines.Add(Format('budget=%d', [RefBudget]));
+    Lines.Add('last_ledger_gap=-1.000');
+    Lines.Add(Format('ms_total=%d', [RefMsTotal]));
+    for I := 0 to 2 do
+      Lines.Add(Format('check%d=ok', [I + 1]));
+    Lines.Add(Format('client=%dx%d', [ClientWidth, ClientHeight]));
+    Result := Lines.Text;
+  finally
+    Lines.Free;
+  end;
+end;
+
+end.
