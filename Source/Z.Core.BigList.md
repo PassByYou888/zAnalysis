@@ -349,29 +349,22 @@ end);
 
 ## 第七部分：快速决策流程图（附图）
 
-```
-开始 ── 需要存储元素吗？
-   │
-   ├─ 是 ── 元素是对象（class）吗？
-   │       ├─ 是 ── 需要多线程共享吗？
-   │       │        ├─ 是 ── 用 TCritical_Big_Object_List<T>，迭代时加锁
-   │       │        └─ 否 ── 用 TBig_Object_List<T>，AutoFreeObject=True
-   │       └─ 否 ── 需要多线程共享吗？
-   │                ├─ 是 ── 用 TCritical_BigList<T>，迭代时加锁
-   │                └─ 否 ── 用 TBigList<T>
-   │
-   ├─ 需要按索引随机访问且写入不频繁？
-   │       ├─ 是 ── 可以使用 Items[]，但注意性能开销
-   │       └─ 否 ── 仅使用迭代器或指针操作，避免缓存重建
-   │
-   └─ 需要遍历并删除元素？
-           ├─ 是 ── 必须使用迭代器 + Discard，模板：
-           │        if List.Num > 0 then
-           │          with List.Repeat_ do
-           │            repeat
-           │              if 条件 then Discard;
-           │            until not Next;
-           └─ 否 ── 直接使用迭代器只读遍历即可
+```mermaid
+flowchart TD
+    S["开始"] --> Q0{"需要存储元素吗？"}
+    Q0 --> Q1{"元素是对象（class）吗？"}
+    Q1 --> Q2{"需要多线程共享吗？"}
+    Q2 -->|是| R1["TCritical_Big_Object_List&lt;T&gt;<br/>迭代时加锁"]
+    Q2 -->|否| R2["TBig_Object_List&lt;T&gt;<br/>AutoFreeObject=True"]
+    Q1 --> Q3{"需要多线程共享吗？"}
+    Q3 -->|是| R3["TCritical_BigList&lt;T&gt;<br/>迭代时加锁"]
+    Q3 -->|否| R4["TBigList&lt;T&gt;"]
+    Q0 --> Q4{"需要按索引随机访问且写入不频繁？"}
+    Q4 -->|是| R5["可以使用 Items[]，但注意性能开销"]
+    Q4 -->|否| R6["仅使用迭代器或指针操作，避免缓存重建"]
+    Q0 --> Q5{"需要遍历并删除元素？"}
+    Q5 -->|是| R7["必须使用迭代器 + Discard<br/>if List.Num &gt; 0 then with List.Repeat_ do repeat if 条件 then Discard; until not Next;"]
+    Q5 -->|否| R8["直接使用迭代器只读遍历即可"]
 ```
 
 ---

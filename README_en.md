@@ -12,7 +12,6 @@ zAnalysis is organised in five layers — core foundation, rendering engine, sta
 
 `Source/` is the core foundation: 131 files, 57 Pascal units, 48 include files and 21 unit documents. It provides `Z.Core`, `Z.PascalStrings`, `Z.UPascalStrings`, `Z.UnicodeMixedLib`, `Z.MemoryStream`, `Z.Json`, `Z.Compress` (LZ4, Snappy and more), `Z.Cipher`, `Z.AES`, `Z.MD5`, `Z.Geometry*`, `Z.Expression*`, `Z.ListEngine`, `Z.TextDataEngine`, `Z.Notify`, `Z.Cadencer`, `Z.MovementEngine`, `Z.Parsing`, `Z.DFE`, `Z.Diagnostics` and `Z.Status`: memory and containers, strings and code pages, cryptography and checksums, geometry and expressions, serialization, compression, tasks and status.
 
-
 `Source/Render/` is the full Z rendering engine: 354 top-level files (276 units, 67 include files), seven subdirectories (five platform hosts, `_test` and `知识库`) and 26 Chinese design documents. It includes the raster library `Z.MemoryRaster` (JPEG, PNG, WEBP, JLS lossless, Motion codecs and pixel-format conversion), a full Pascal port of AGG 2.4 (`Z.Agg.*`, 133 units and 24 pixel-format includes), the `Z.DrawEngine` 2D/3D drawing and effects system, the `Z.DrawEngine.UI.*` widget library, the `Z.DrawEngine.Chart.*` 2D/3D chart family (32 units, 85 series classes), `Coord3D` and the `Scene` graph, `ScriptChart`, and 60 `Z.MemoryRaster.CVTOOL.*` computer-vision units. Host interfaces live in `DrawInterfaceInFMX`, `DrawInterfaceInVCL`, `LCL_Opengl`, `LCLDrawEngineControl` and `LCLDrawEngineImage`.
 
 `Source/Learn/` provides statistical learning and industry solutions: 187 files, 142 units and 45 include files. `Z.Learn` covers linear algebra, FFT, distributions and hypothesis tests, interpolation and fitting, regression, KDTree, KMeans, SVM, SIFT, HOG, decision trees, random forests, DBSCAN, PageRank, recommendation, TSP and text Bayes; `Z.Learn.NLOPT.*` adds 24 optimizer sub-units with 45 optimisation algorithms; `Z.Industry.*` holds 79 industry solution units, alongside `Z.Commerce.*`, `Z.Finance.Performance`, `Z.Insurance.Actuarial`, `Z.Project.EVM`, `Z.SaaS.Subscription`, `Z.Ops.Manufacturing`, `Z.Cost.LlmPlan` and `Z.MemoryRaster.Histogram`.
@@ -27,29 +26,39 @@ The rendering layer is built on the pure-Pascal raster library `Z.MemoryRaster`,
 
 ### Supported file and pixel formats
 
-| Format | Main units | Highlights |
-|---|---|---|
-| PNG | `Z.MemoryRaster.PNG.*` | Decode and encode; Gray / RGB / Palette / Gray+Alpha / RGBA; 1/2/4/8/16-bit; Adam7 interlacing; five row filters; Deflate levels |
-| JPEG | `Z.MemoryRaster.JPEG.*` (11 units) | baseline / progressive / extended / lossless; YCbCr / Gray / CMYK / YCCK / RGB; 8/16-bit internal precision; 1/2, 1/4, 1/8 scaled decode; quality presets 50–100 |
-| JPEG-LS | `Z.JLS.*` (10 units) | LOCO-I prediction + Golomb coding + run mode; lossless and near-lossless (`AllowedLossyError`); 8/16-bit; single and multi-component |
-| WEBP | `Z.MemoryRaster.WEBP.*` | VP8 lossy (quality 0–100), VP8L lossless, alpha, RIFF container; built-in encoder |
-| BMP | `TMRaster.LoadFromBmpStream / SaveToBmp24Stream / SaveToBmp32Stream` | 24-bit opaque and 32-bit alpha bitmap read/write |
-| Motion | `Z.MemoryRaster.Motion` | Block-based motion analysis, estimation/compensation and skip/inter/intra block codec for frame sequences |
-| Y4M / H264 | `TMRaster` sequence interfaces | Y4M video sequence read/write and H264 stream IO interfaces |
-| Internal raster encodings | `TMRaster_Format` | `rfZLib`, `rfDeflate`, `rfBRRC`, `rfYV12`, `rfHalfYUV`, `rfQuartYUV`, Gray, 255/256/64K and more for memory/cache storage |
-| Sequence frames | `TSequenceMemoryRaster` | Multi-frame atlases, sequence construction, reversal and gradients |
+**PNG**: Main units: `Z.MemoryRaster.PNG.*`; Highlights: Decode and encode; Gray / RGB / Palette / Gray+Alpha / RGBA; 1/2/4/8/16-bit; Adam7 interlacing; five row filters; Deflate levels.
+
+**JPEG**: Main units: `Z.MemoryRaster.JPEG.*` (11 units); Highlights: baseline / progressive / extended / lossless; YCbCr / Gray / CMYK / YCCK / RGB; 8/16-bit internal precision; 1/2, 1/4, 1/8 scaled decode; quality presets 50–100.
+
+**JPEG-LS**: Main units: `Z.JLS.*` (10 units); Highlights: LOCO-I prediction + Golomb coding + run mode; lossless and near-lossless (`AllowedLossyError`); 8/16-bit; single and multi-component.
+
+**WEBP**: Main units: `Z.MemoryRaster.WEBP.*`; Highlights: VP8 lossy (quality 0–100), VP8L lossless, alpha, RIFF container; built-in encoder.
+
+**BMP**: Main units: `TMRaster.LoadFromBmpStream / SaveToBmp24Stream / SaveToBmp32Stream`; Highlights: 24-bit opaque and 32-bit alpha bitmap read/write.
+
+**Motion**: Main units: `Z.MemoryRaster.Motion`; Highlights: Block-based motion analysis, estimation/compensation and skip/inter/intra block codec for frame sequences.
+
+**Y4M / H264**: Main units: `TMRaster` sequence interfaces; Highlights: Y4M video sequence read/write and H264 stream IO interfaces.
+
+**Internal raster encodings**: Main units: `TMRaster_Format`; Highlights: `rfZLib`, `rfDeflate`, `rfBRRC`, `rfYV12`, `rfHalfYUV`, `rfQuartYUV`, Gray, 255/256/64K and more for memory/cache storage.
+
+**Sequence frames**: Main units: `TSequenceMemoryRaster`; Highlights: Multi-frame atlases, sequence construction, reversal and gradients.
 
 ### Rendering systems
 
-| System | Main units | Responsibility |
-|---|---|---|
-| Raster foundation | `Z.MemoryRaster` | Pixel containers, drawing and sampling, blending, geometry and clipping, morphology, fonts, sequence frames, codecs |
-| Vector rasterisation | `Z.Agg.*` (133 units + 24 pixel-format `.inc` files) | Full Pascal port of AGG 2.4: paths, Bezier, converters, anti-aliased scanlines, spans, renderers, gradients |
-| 2D/3D drawing engine | `Z.DrawEngine`, `Coord3D`, `Scene` | Canvas, layers, draw commands, text, vectors, shadows, blending, caching, animation, effects and 3D scene graph |
-| UI toolkit | `Z.DrawEngine.UI.*` (12 units) | Immediate/retained hybrid widgets: Widgets, Window, List, Combo, Popup, Text, Image, Anim, Theme |
-| Chart system | `Z.DrawEngine.Chart.*` (32 units, 85 series classes) | 2D/3D chart series, axes, legend, reference lines, themes, dashboards and 12 Chart.Learn recipes |
-| Script charting | `Z.DrawEngine.ScriptChart.*` | ScriptChart, ChartDoc, Markdown chart rendering and ScriptBoard scripting panel |
-| Platform hosts | `DrawInterfaceInFMX`, `DrawInterfaceInVCL`, `LCL_Opengl`, `LCLDrawEngineControl`, `LCLDrawEngineImage` | Present pixel frames in FMX / VCL / LCL-OpenGL windows, image controls and OpenGL contexts |
+**Raster foundation**: Main units: `Z.MemoryRaster`; Responsibility: Pixel containers, drawing and sampling, blending, geometry and clipping, morphology, fonts, sequence frames, codecs.
+
+**Vector rasterisation**: Main units: `Z.Agg.*` (133 units + 24 pixel-format `.inc` files); Responsibility: Full Pascal port of AGG 2.4: paths, Bezier, converters, anti-aliased scanlines, spans, renderers, gradients.
+
+**2D/3D drawing engine**: Main units: `Z.DrawEngine`, `Coord3D`, `Scene`; Responsibility: Canvas, layers, draw commands, text, vectors, shadows, blending, caching, animation, effects and 3D scene graph.
+
+**UI toolkit**: Main units: `Z.DrawEngine.UI.*` (12 units); Responsibility: Immediate/retained hybrid widgets: Widgets, Window, List, Combo, Popup, Text, Image, Anim, Theme.
+
+**Chart system**: Main units: `Z.DrawEngine.Chart.*` (32 units, 85 series classes); Responsibility: 2D/3D chart series, axes, legend, reference lines, themes, dashboards and 12 Chart.Learn recipes.
+
+**Script charting**: Main units: `Z.DrawEngine.ScriptChart.*`; Responsibility: ScriptChart, ChartDoc, Markdown chart rendering and ScriptBoard scripting panel.
+
+**Platform hosts**: Main units: `DrawInterfaceInFMX`, `DrawInterfaceInVCL`, `LCL_Opengl`, `LCLDrawEngineControl`, `LCLDrawEngineImage`; Responsibility: Present pixel frames in FMX / VCL / LCL-OpenGL windows, image controls and OpenGL contexts.
 
 **What `Z.MemoryRaster` contains.** It is a self-contained pure-Pascal pixel container and raster engine with no external imaging dependency. Its core types are `TMRaster`, sequence atlas `TSequenceMemoryRaster`, pixel plane `TRasterPlane`, sub-pixel rasteriser `TRasterVertex`, and lazy bridge objects `TRaster_AGG` and `TRaster_Font`. `TMRaster` supports RGBA / BGRA / ARGB / ABGR / RGB24 / BGR24 / Gray8 / RGB555 / RGB565 / Alpha32 / Cubl32 pixel encodings (with Pre-multiplied and Gamma variants). `SetWorkMemory` maps external buffers without copying, `CreateMapping` builds shared mappings, and `Assign` / `Clone` / `SwapInstance` manage ownership; `ReadyBits` decodes on demand, while `Last_Loaded_Format` and `TMRaster_Format` record the actual format. Pixels can be read, written, cropped, stitched and transformed purely in memory, or loaded/saved by extension through `LoadFromFile` / `SaveToFile`, with per-format stream APIs for fileless codec work.
 
@@ -235,9 +244,18 @@ Keep the relative layout of `Source/`, `Source/Render/` and `Source/Learn/`: man
 
 `Source/Render` ships `MemoryRaster_DefaultFont.RES` and `MemoryRaster_LargeFont.RES`; regenerate the font library yourself if you need a different charset.
 
-## License
+## Copyright and license
 
-GPL-3.0, see [LICENSE](LICENSE). zAnalysis does not restrict commercial use or derivative development.
+The original source, demos, screenshots and documentation in this repository were written or assembled by Lao Zhang (PassByYou888) and are released under the **GNU General Public License v3.0 or later** (GPL-3.0-or-later) in [`LICENSE`](LICENSE) (Copyright (C) 2026 Lao Zhang). Redistribution or modification (including binaries) must comply with GPLv3, provide the corresponding source, and retain this notice and the third-party attributions below.
+
+The repository includes or adapts the following third-party sources and components; their copyrights and licenses remain with their owners:
+- **CVTool 60 units** (`Source/Render/ZW.MemoryRaster.CVTOOL.*`, etc.): 57 unit headers explicitly cite OpenCV `modules/...` source paths or say `Ported from`; OpenCV 4.x is Apache-2.0 (earlier 3.x was BSD-3-Clause). Retain OpenCV's upstream copyright, NOTICE, modification statements and license terms. The repository does not include the complete OpenCV project and does not link OpenCV libraries, but the derived units must not be described as wholly independent rewrites.
+- **Graphics and image components**: AGG 2.4 / AggPasMod (AGG 2.4 Public License); IJG JPEG (IJG License, Thomas G. Lane); pascal_jls (MIT); CharLS reference (BSD-3-Clause); libwebp-derived code (BSD-3-Clause, Google); JsonDataObjects (MIT, Andreas Hausladen). The Z closure also includes Blowfish (mbed TLS port, Apache-2.0, ARM Limited), MD5 assembly (Peter Sawatzki / Maxim Masiutin, MPL-2.0 or LGPL-3.0-or-later dual license), and the Serpent reference implementation (no explicit upstream license text attached; residual risk).
+- **Numerical and optimization components**: parts of `Z.Learn.*` / `Z.Alg.*` derive from ALGLIB Free Edition (GPL-2.0-or-later; commercial licensing requires a separate license), with Cephes/Moshier special functions carrying Stephen L. Moshier's copyright; `Z.Learn.NLOPT.*` is a port of NLopt 2.8.0 (MIT main body; Luksan PLIP/PLIS/PNET subalgorithms are LGPL-2.1-or-later), so NLopt copyright, license texts and modification notices must be retained.
+- **Historical AES / Int128**: `Source/Z.AES.pas` and `Source/Z.Int128.pas` still retain historical attribution notes to EldoS / Alexander Ionov and eStreamSoftware/delphi-int128 respectively and have not been replaced with clean-room rewrites; their attribution and license status remain a residual risk to verify.
+- **Assets and patents**: the original licenses of embedded bitmap fonts (`MemoryRaster_DefaultFont.RES`, `LargeFont.RES`, etc.) and demo/test images are not individually archived; SIFT/SURF, GrabCut, QR/barcode and similar algorithms may involve independent patents or trademarks. GPLv3 grants copyright permissions only and provides no patent license or FTO analysis.
+
+Verify each third-party license and add the corresponding full texts before commercial distribution; this section is not legal advice. This project is provided "as is", without express or implied warranties.
 
 ## Full screenshot gallery
 
@@ -684,8 +702,6 @@ The complete set of 866 demo screenshots follows, grouped by platform and suite;
 <p><img src="demo/Delphi/Industry_Demo/_487_CpkGap/screenshot.jpg" width="300" alt="_487_CpkGap — the report says Cpk 1.67, the customer sends the parts back"><br><sub><b>_487_CpkGap</b> · the report says Cpk 1.67, the customer sends the parts back</sub></p>
 <p><img src="demo/Delphi/Industry_Demo/_488_Window/screenshot.jpg" width="300" alt="_488_Window — the same 2400 pieces, two sampler forms, two capability numbers"><br><sub><b>_488_Window</b> · the same 2400 pieces, two sampler forms, two capability numbers</sub></p>
 <p><img src="demo/Delphi/Industry_Demo/_489_TolStack/screenshot.jpg" width="300" alt="_489_TolStack — three parts, each in tolerance, and one stack that will not fit"><br><sub><b>_489_TolStack</b> · three parts, each in tolerance, and one stack that will not fit</sub></p>
-
-
 
 ### Lazarus · Render_Demo (118 demos)
 
@@ -1140,5 +1156,4 @@ The complete set of 866 demo screenshots follows, grouped by platform and suite;
 <p><img src="demo/Lazarus/Industry_Demo/_487_CpkGap/screenshot.jpg" width="300" alt="_487_CpkGap — the report says Cpk 1.67, the customer sends the parts back"><br><sub><b>_487_CpkGap</b> · the report says Cpk 1.67, the customer sends the parts back</sub></p>
 <p><img src="demo/Lazarus/Industry_Demo/_488_Window/screenshot.jpg" width="300" alt="_488_Window — the same 2400 pieces, two sampler forms, two capability numbers"><br><sub><b>_488_Window</b> · the same 2400 pieces, two sampler forms, two capability numbers</sub></p>
 <p><img src="demo/Lazarus/Industry_Demo/_489_TolStack/screenshot.jpg" width="300" alt="_489_TolStack — three parts, each in tolerance, and one stack that will not fit"><br><sub><b>_489_TolStack</b> · three parts, each in tolerance, and one stack that will not fit</sub></p>
-
 

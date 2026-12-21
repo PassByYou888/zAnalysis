@@ -12,7 +12,6 @@ zAnalysis 按“核心底座—渲染引擎—统计学习—行业方案—可�
 
 `Source/` 是核心底座，共 131 个文件，含 57 个 Pascal 单元、48 个 inc 与 21 篇单元文档。它提供 `Z.Core`、`Z.PascalStrings`、`Z.UPascalStrings`、`Z.UnicodeMixedLib`、`Z.MemoryStream`、`Z.Json`、`Z.Compress`（LZ4、Snappy 等）、`Z.Cipher`、`Z.AES`、`Z.MD5`、`Z.Geometry*`、`Z.Expression*`、`Z.ListEngine`、`Z.TextDataEngine`、`Z.Notify`、`Z.Cadencer`、`Z.MovementEngine`、`Z.Parsing`、`Z.DFE`、`Z.Diagnostics`、`Z.Status` 等基础能力，覆盖内存与容器、字符串与编码、加密与校验、几何与表达式、序列化、压缩、任务与状态管理。
 
-
 `Source/Render/` 是完整的 Z 轴渲染引擎，顶层 354 个文件（276 个单元、67 个 inc），另有 7 个子目录（5 个平台接口目录、`_test` 与 `知识库`）以及 26 篇中文设计文档。它包含光栅库 `Z.MemoryRaster`（JPEG、PNG、WEBP、JLS 无损、Motion 等编解码与像素格式转换）、AGG 2.4 全量 Pascal 移植（`Z.Agg.*`，133 单元与 24 个像素格式 inc）、`Z.DrawEngine` 2D/3D 绘制与效果系统、`Z.DrawEngine.UI.*` 界面控件库、`Z.DrawEngine.Chart.*` 2D/3D 图表族（32 单元、85 个系列类）、`Coord3D` 与 `Scene` 场景图、`ScriptChart` 脚本图表、`Z.MemoryRaster.CVTOOL.*` 计算机视觉 60 个单元。平台接口分别位于 `DrawInterfaceInFMX`、`DrawInterfaceInVCL`、`LCL_Opengl`、`LCLDrawEngineControl`、`LCLDrawEngineImage`。
 
 `Source/Learn/` 是统计学习与行业解决方案，共 187 个文件（142 个单元、45 个 inc）。`Z.Learn` 系列覆盖线性代数、FFT、统计分布与假设检验、插值拟合、回归、KDTree、KMeans、SVM、SIFT、HOG、决策树、随机森林、DBSCAN、PageRank、推荐、TSP、文本贝叶斯等；`Z.Learn.NLOPT.*` 有 24 个优化器子单元、45 个优化算法；`Z.Industry.*` 有 79 个行业解决方案单元，另有 `Z.Commerce.*`、`Z.Finance.Performance`、`Z.Insurance.Actuarial`、`Z.Project.EVM`、`Z.SaaS.Subscription`、`Z.Ops.Manufacturing`、`Z.Cost.LlmPlan`、`Z.MemoryRaster.Histogram` 等领域模型。
@@ -27,29 +26,39 @@ zAnalysis 的渲染层以纯 Pascal 的光栅库 `Z.MemoryRaster` 为底座，�
 
 ### 支持的文件与像素格式
 
-| 格式 | 主要单元 | 能力摘要 |
-|---|---|---|
-| PNG | `Z.MemoryRaster.PNG.*` | 解码与编码；Gray / RGB / Palette / Gray+Alpha / RGBA；1/2/4/8/16 位；Adam7 隔行；5 种行滤波；Deflate 压缩级别 |
-| JPEG | `Z.MemoryRaster.JPEG.*`（11 单元） | baseline / progressive / extended / lossless；YCbCr / Gray / CMYK / YCCK / RGB；8/16 位内部精度；1/2、1/4、1/8 缩放解码；质量 50–100 预置 |
-| JPEG-LS | `Z.JLS.*`（10 单元） | LOCO-I 预测 + Golomb 编码 + 游程；无损与近无损（`AllowedLossyError`）；8/16 位；单色与多分量 |
-| WEBP | `Z.MemoryRaster.WEBP.*` | VP8 有损（质量 0–100）、VP8L 无损、Alpha、RIFF 容器；内置编码器 |
-| BMP | `TMRaster.LoadFromBmpStream / SaveToBmp24Stream / SaveToBmp32Stream` | 24 位无 Alpha 与 32 位含 Alpha 的位图读写 |
-| Motion | `Z.MemoryRaster.Motion` | 帧序列分块运动分析、运动估计/补偿与 skip/inter/intra 块编解码 |
-| Y4M / H264 | `TMRaster` 序列接口 | Y4M 视频序列读写与 H264 码流 IO 接口 |
-| 内部光栅编码 | `TMRaster_Format` | `rfZLib`、`rfDeflate`、`rfBRRC`、`rfYV12`、`rfHalfYUV`、`rfQuartYUV`、Gray、255/256/64K 等内存与缓存表示 |
-| 序列帧 | `TSequenceMemoryRaster` | 多帧图集、帧序列构建、反转与渐变 |
+**PNG**：主要单元：`Z.MemoryRaster.PNG.*`；能力摘要：解码与编码；Gray / RGB / Palette / Gray+Alpha / RGBA；1/2/4/8/16 位；Adam7 隔行；5 种行滤波；Deflate 压缩级别。
+
+**JPEG**：主要单元：`Z.MemoryRaster.JPEG.*`（11 单元）；能力摘要：baseline / progressive / extended / lossless；YCbCr / Gray / CMYK / YCCK / RGB；8/16 位内部精度；1/2、1/4、1/8 缩放解码；质量 50–100 预置。
+
+**JPEG-LS**：主要单元：`Z.JLS.*`（10 单元）；能力摘要：LOCO-I 预测 + Golomb 编码 + 游程；无损与近无损（`AllowedLossyError`）；8/16 位；单色与多分量。
+
+**WEBP**：主要单元：`Z.MemoryRaster.WEBP.*`；能力摘要：VP8 有损（质量 0–100）、VP8L 无损、Alpha、RIFF 容器；内置编码器。
+
+**BMP**：主要单元：`TMRaster.LoadFromBmpStream / SaveToBmp24Stream / SaveToBmp32Stream`；能力摘要：24 位无 Alpha 与 32 位含 Alpha 的位图读写。
+
+**Motion**：主要单元：`Z.MemoryRaster.Motion`；能力摘要：帧序列分块运动分析、运动估计/补偿与 skip/inter/intra 块编解码。
+
+**Y4M / H264**：主要单元：`TMRaster` 序列接口；能力摘要：Y4M 视频序列读写与 H264 码流 IO 接口。
+
+**内部光栅编码**：主要单元：`TMRaster_Format`；能力摘要：`rfZLib`、`rfDeflate`、`rfBRRC`、`rfYV12`、`rfHalfYUV`、`rfQuartYUV`、Gray、255/256/64K 等内存与缓存表示。
+
+**序列帧**：主要单元：`TSequenceMemoryRaster`；能力摘要：多帧图集、帧序列构建、反转与渐变。
 
 ### 渲染体系分工
 
-| 体系 | 核心单元 | 职责 |
-|---|---|---|
-| 光栅底座 | `Z.MemoryRaster` | 像素容器、绘制与采样、混合、几何与裁剪、形态学、字体、序列帧、编解码 |
-| 矢量光栅化 | `Z.Agg.*`（133 单元 + 24 个像素格式 `.inc`） | AGG 2.4 完整 Pascal 移植：路径、Bezier、变换器、抗锯齿扫描线、Span、渲染器、渐变 |
-| 2D/3D 绘制引擎 | `Z.DrawEngine`、`Coord3D`、`Scene` | 画布、图层、绘制命令、文本、矢量、阴影、混合、缓存、动画、特效与 3D 场景图 |
-| UI 控件库 | `Z.DrawEngine.UI.*`（12 单元） | 即时/保留混合控件：Widgets、Window、List、Combo、Popup、Text、Image、Anim、Theme |
-| 图表体系 | `Z.DrawEngine.Chart.*`（32 单元、85 个系列类） | 2D/3D 图表系列、坐标轴、图例、参考线、主题、仪表板与 12 个 Chart.Learn 配方 |
-| 脚本制图 | `Z.DrawEngine.ScriptChart.*` | ScriptChart、ChartDoc、Markdown 图表渲染与 ScriptBoard 脚本面板 |
-| 平台宿主 | `DrawInterfaceInFMX`、`DrawInterfaceInVCL`、`LCL_Opengl`、`LCLDrawEngineControl`、`LCLDrawEngineImage` | 把像素帧呈现到 FMX / VCL / LCL-OpenGL 窗口，承载图像控件与 OpenGL 上下文 |
+**光栅底座**：核心单元：`Z.MemoryRaster`；像素容器、绘制与采样、混合、几何与裁剪、形态学、字体、序列帧、编解码。
+
+**矢量光栅化**：核心单元：`Z.Agg.*`（133 单元 + 24 个像素格式 `.inc`）；AGG 2.4 完整 Pascal 移植：路径、Bezier、变换器、抗锯齿扫描线、Span、渲染器、渐变。
+
+**2D/3D 绘制引擎**：核心单元：`Z.DrawEngine`、`Coord3D`、`Scene`；画布、图层、绘制命令、文本、矢量、阴影、混合、缓存、动画、特效与 3D 场景图。
+
+**UI 控件库**：核心单元：`Z.DrawEngine.UI.*`（12 单元）；即时/保留混合控件：Widgets、Window、List、Combo、Popup、Text、Image、Anim、Theme。
+
+**图表体系**：核心单元：`Z.DrawEngine.Chart.*`（32 单元、85 个系列类）；2D/3D 图表系列、坐标轴、图例、参考线、主题、仪表板与 12 个 Chart.Learn 配方。
+
+**脚本制图**：核心单元：`Z.DrawEngine.ScriptChart.*`；ScriptChart、ChartDoc、Markdown 图表渲染与 ScriptBoard 脚本面板。
+
+**平台宿主**：核心单元：`DrawInterfaceInFMX`、`DrawInterfaceInVCL`、`LCL_Opengl`、`LCLDrawEngineControl`、`LCLDrawEngineImage`；把像素帧呈现到 FMX / VCL / LCL-OpenGL 窗口，承载图像控件与 OpenGL 上下文。
 
 **光栅库 `Z.MemoryRaster` 的功能体系。** 它是一套不依赖外部图像库的纯 Pascal 像素容器与光栅引擎，核心类型包括 `TMRaster`、序列帧 `TSequenceMemoryRaster`、像素平面 `TRasterPlane`、子像素光栅化器 `TRasterVertex`，以及懒加载桥接对象 `TRaster_AGG`、`TRaster_Font`。`TMRaster` 同时支持 RGBA / BGRA / ARGB / ABGR / RGB24 / BGR24 / Gray8 / RGB555 / RGB565 / Alpha32 / Cubl32 等像素编码（含 Pre 预乘与 Gamma 变体），可通过 `SetWorkMemory` 直接映射外部缓冲、以 `CreateMapping` 做共享映射，也可 `Assign` / `Clone` / `SwapInstance` 做所有权交换；`ReadyBits` 管理按需解码，`Last_Loaded_Format` 与 `TMRaster_Format` 记录实际载入格式。它既能在内存中无文件地读写像素、裁剪、拼接与变换，也能按扩展名通过 `LoadFromFile` / `SaveToFile` 自动选择编解码器，或调用各格式的 Stream API 做无文件编解码。
 
@@ -257,9 +266,18 @@ pmmake demo\Lazarus\Render_Demo\pmmake.pms --build --mode=Release
 
 `Source/Render` 自带 `MemoryRaster_DefaultFont.RES` 与 `MemoryRaster_LargeFont.RES`；如需调整字符集，可自行重新生成字体库。
 
-## 许可
+## 版权与授权协议
 
-GPL-3.0，详见 [LICENSE](LICENSE)。zAnalysis 不限制商业用途与二次开发。
+本仓库的原创源码、示例、截图与文档由老张（PassByYou888）编写整理，按根目录 [`LICENSE`](LICENSE) 的 **GNU General Public License v3.0 or later**（GPL-3.0-or-later）发布（Copyright (C) 2026 老张）；再分发或修改（包括二进制分发）时须遵守 GPLv3，提供对应源码并保留本声明及下述第三方归属。
+
+本仓库包含或整理了以下第三方来源与组件，其版权与许可仍归各自权利人：
+- **CVTool 60 单元**（`Source/Render/ZW.MemoryRaster.CVTOOL.*` 等）：其中 57 个文件头明确引用 OpenCV `modules/...` 源码路径或标注 `Ported from`；OpenCV 4.x 为 Apache-2.0（早期 3.x 为 BSD-3-Clause）。应按 OpenCV 的上游版权、NOTICE、修改声明与许可全文保留归属；仓库不包含完整 OpenCV 工程，也不链接 OpenCV 库，但不得把相关派生单元声称为完全独立重写。
+- **图形与图像组件**：AGG 2.4 / AggPasMod（AGG 2.4 Public License）；IJG JPEG（IJG License，Thomas G. Lane）；pascal_jls（MIT）；CharLS 参考（BSD-3-Clause）；libwebp 派生（BSD-3-Clause，Google）；JsonDataObjects（MIT，Andreas Hausladen）；Math/JSON 等 Z 闭包中另含 Blowfish（mbed TLS 移植，Apache-2.0，ARM Limited）、MD5 汇编（Peter Sawatzki / Maxim Masiutin，MPL-2.0 或 LGPL-3.0-or-later 双许可）与 Serpent 参考实现（上游未附明确许可文本，列为残余风险）。
+- **数值与优化组件**：`Z.Learn.*` / `Z.Alg.*` 部分数值核源自 ALGLIB Free Edition（GPL-2.0-or-later；商业授权需另行取得），其中 Cephes/Moshier 特殊函数保留 Stephen L. Moshier 的版权；`Z.Learn.NLOPT.*` 来自 NLopt 2.8.0 移植（主体 MIT，Luksan PLIP/PLIS/PNET 子算法为 LGPL-2.1-or-later），应保留 NLopt 版权、许可文本与修改声明。
+- **历史 AES / Int128**：`Source/Z.AES.pas` 与 `Source/Z.Int128.pas` 仍保留 EldoS / Alexander Ionov 与 eStreamSoftware/delphi-int128 的历史来源注释，尚未替换为洁净重写实现；这些归属与许可状态需要继续复核，列为残余风险。
+- **素材与专利**：内置位图字体（`MemoryRaster_DefaultFont.RES`、`LargeFont.RES` 等）与演示测试图片原始许可未逐项留档；SIFT/SURF、GrabCut、二维码/条码等算法可能涉及独立专利或商标，GPLv3 仅授予著作权许可，不提供专利授权或 FTO 分析。
+
+商业分发前请逐项核对上述第三方许可并补齐许可全文；本节不构成法律意见。本仓库按“现状”提供，不附带任何明示或暗示担保。
 
 ## 完整截图
 
@@ -706,8 +724,6 @@ GPL-3.0，详见 [LICENSE](LICENSE)。zAnalysis 不限制商业用途与二次�
 <p><img src="demo/Delphi/Industry_Demo/_487_CpkGap/screenshot.jpg" width="300" alt="_487_CpkGap — the report says Cpk 1.67, the customer sends the parts back"><br><sub><b>_487_CpkGap</b> · the report says Cpk 1.67, the customer sends the parts back</sub></p>
 <p><img src="demo/Delphi/Industry_Demo/_488_Window/screenshot.jpg" width="300" alt="_488_Window — the same 2400 pieces, two sampler forms, two capability numbers"><br><sub><b>_488_Window</b> · the same 2400 pieces, two sampler forms, two capability numbers</sub></p>
 <p><img src="demo/Delphi/Industry_Demo/_489_TolStack/screenshot.jpg" width="300" alt="_489_TolStack — three parts, each in tolerance, and one stack that will not fit"><br><sub><b>_489_TolStack</b> · three parts, each in tolerance, and one stack that will not fit</sub></p>
-
-
 
 ### Lazarus · Render_Demo（118 台）
 
@@ -1162,5 +1178,4 @@ GPL-3.0，详见 [LICENSE](LICENSE)。zAnalysis 不限制商业用途与二次�
 <p><img src="demo/Lazarus/Industry_Demo/_487_CpkGap/screenshot.jpg" width="300" alt="_487_CpkGap — the report says Cpk 1.67, the customer sends the parts back"><br><sub><b>_487_CpkGap</b> · the report says Cpk 1.67, the customer sends the parts back</sub></p>
 <p><img src="demo/Lazarus/Industry_Demo/_488_Window/screenshot.jpg" width="300" alt="_488_Window — the same 2400 pieces, two sampler forms, two capability numbers"><br><sub><b>_488_Window</b> · the same 2400 pieces, two sampler forms, two capability numbers</sub></p>
 <p><img src="demo/Lazarus/Industry_Demo/_489_TolStack/screenshot.jpg" width="300" alt="_489_TolStack — three parts, each in tolerance, and one stack that will not fit"><br><sub><b>_489_TolStack</b> · three parts, each in tolerance, and one stack that will not fit</sub></p>
-
 
