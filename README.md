@@ -8,6 +8,8 @@ GPL-3.0 许可，不限制商业使用、拷贝与二次开发（见 [LICENSE](L
 
 **算法与解决方案全景清单：[docs/ALGORITHMS.md](docs/ALGORITHMS.md)（中文全量，580 行）· [docs/ALGORITHMS_en.md](docs/ALGORITHMS_en.md)（English summary）**
 
+---
+
 ## 仓库里有什么
 
 zAnalysis 按“核心底座—渲染引擎—统计学习—行业方案—可运行示例”五层组织，源码保持 Delphi 与 FPC 双编译器兼容，平台差异由渲染宿主与少量条件编译吸收。
@@ -21,6 +23,8 @@ zAnalysis 按“核心底座—渲染引擎—统计学习—行业方案—可�
 `docs/` 保存算法与解决方案文档，其中 `ALGORITHMS.md` 是全量中文清单，逐层列出核心底座、线性代数与数值算法、统计学、曲线拟合与插值、回归、机器学习与决策算法、最优化、计算机视觉、图表族、渲染引擎、行业方案与领域管理模型；`ALGORITHMS_en.md` 是对应的英文摘要。
 
 `demo/` 是示例工程与文档体系，详见下一节与 [demo/README.md](demo/README.md)。
+
+---
 
 ## 光栅库与渲染体系
 
@@ -71,6 +75,8 @@ zAnalysis 的渲染层以纯 Pascal 的光栅库 `Z.MemoryRaster` 为底座，�
 **形态学、字体与文档检测。** 光栅库内置五层形态学体系：浮点灰度图 `TMorphomatics`、二值图 `TMorphologyBinaryzation`、段连通域 `TMorphologySegmentation`（含 `BuildGeometryV1/V2` 两种论文实现）、游程直线检测 `TMorphologyRCLines`、形态学表达式 `TMorphExp` DSL，另有 `SigmaGaussian`；`TFontRaster` 负责字形图集与文字光栅化，随仓库提供默认与大字体 `RES` 与 `MemoryRasterFont.zFont`；`DocumentTextDetector` 在光栅上做文档文本与版面区域检测。这些能力与 `Z.MemoryRaster.CVTOOL.*`（60 个 CV 单元）共享同一像素模型，CV 工具直接消费 `TRasterPlane` 与 `TMRaster`。
 
 **序列帧、持久化与上层关系。** `TSequenceMemoryRaster` 把多帧图集装进单个光栅，提供 `BuildSequenceFrame`、`GetSequenceFrameRect`、`GetSequenceFrameOutput`、`ReverseSequence`、`GradientSequence` 等序列操作。向上看，`Z.DrawEngine` 以 `TMRaster` 为渲染目标提供画布、图层、文本、矢量、阴影、混合、缓存、动画与特效；`Z.DrawEngine.UI.*`、`Z.DrawEngine.Chart.*` 与 `ScriptChart` 构建在 DrawEngine 之上；平台宿主 `DrawInterfaceInFMX`、`DrawInterfaceInVCL`、`LCL_Opengl`、`LCLDrawEngineControl`、`LCLDrawEngineImage` 只负责把最终像素帧送到窗口。对应源码文档见 `Source/Render/知识库/` 26 篇（光栅核心 5 篇、图像编码 3 篇、AGG 6 篇、渲染引擎 3 篇、Demo 实战与附录），验证示例见 `Render_Demo`、`CVTool_Demo`、`Chart_Demo`。
+
+---
 
 ## 算法与解决方案全景
 
@@ -227,6 +233,8 @@ zAnalysis 的算法不是一个单点库，而是按“数值底座 → 统计�
 
 > **知识链接**：[统计过程控制 · 百度百科](https://baike.baidu.com/item/%E7%BB%9F%E8%AE%A1%E8%BF%87%E7%A8%8B%E6%8E%A7%E5%88%B6) · [统计过程控制 · 知乎](https://www.zhihu.com/search?type=content&q=%E7%BB%9F%E8%AE%A1%E8%BF%87%E7%A8%8B%E6%8E%A7%E5%88%B6) · [六西格玛 · 百度百科](https://baike.baidu.com/item/%E5%85%AD%E8%A5%BF%E6%A0%BC%E7%8E%9B) · [六西格玛 · 知乎](https://www.zhihu.com/search?type=content&q=%E5%85%AD%E8%A5%BF%E6%A0%BC%E7%8E%9B) · [经济订货批量 · 百度百科](https://baike.baidu.com/item/%E7%BB%8F%E6%B5%8E%E8%AE%A2%E8%B4%A7%E6%89%B9%E9%87%8F) · [经济订货批量 · 知乎](https://www.zhihu.com/search?type=content&q=%E7%BB%8F%E6%B5%8E%E8%AE%A2%E8%B4%A7%E6%89%B9%E9%87%8F) · [在险价值 · 百度百科](https://baike.baidu.com/item/%E5%9C%A8%E9%99%A9%E4%BB%B7%E5%80%BC) · [在险价值 · 知乎](https://www.zhihu.com/search?type=content&q=%E5%9C%A8%E9%99%A9%E4%BB%B7%E5%80%BC) · [生存分析 · 百度百科](https://baike.baidu.com/item/%E7%94%9F%E5%AD%98%E5%88%86%E6%9E%90) · [生存分析 · 知乎](https://www.zhihu.com/search?type=content&q=%E7%94%9F%E5%AD%98%E5%88%86%E6%9E%90) · [A/B测试 · 百度百科](https://baike.baidu.com/search?word=A%2FB%E6%B5%8B%E8%AF%95) · [A/B测试 · 知乎](https://www.zhihu.com/search?type=content&q=A/B%E6%B5%8B%E8%AF%95) · [投资回报率 · 百度百科](https://baike.baidu.com/item/%E6%8A%95%E8%B5%84%E5%9B%9E%E6%8A%A5%E7%8E%87) · [投资回报率 · 知乎](https://www.zhihu.com/search?type=content&q=%E6%8A%95%E8%B5%84%E5%9B%9E%E6%8A%A5%E7%8E%87)
 
+---
+
 ## 示例工程与文档体系
 
 仓库在 `demo/Delphi/` 与 `demo/Lazarus/` 下收录 5 套可运行示例，共 866 台：Delphi 427 台，FPC / Lazarus 439 台。每台 demo 都是独立目录，目录内保留主源码、工程文件、独立 `README.md` 与一张 `screenshot.jpg`；每个套件的根目录还有一份总索引 `README.md` 和一份 PascalMake 脚本 `pmmake.pms`。
@@ -238,6 +246,8 @@ zAnalysis 的算法不是一个单点库，而是按“数值底座 → 统计�
 - **Industry_Demo**（Delphi 187 台、Lazarus 187 台）：`Z.Industry.*` 行业方案演示，覆盖制造、质检、纺织、食品、能源、供应链、零售、金融等 187 个场景。
 
 文档组织成三级体系：单台 demo 的 `README.md` 说明编号、平台、用途、源码入口与编译方式，并嵌入同目录截图；每个套件的 `README.md` 按编号列出全部 demo 的说明与入口；[demo/README.md](demo/README.md) 汇总 5 套的定位与编译方式。Chart_Demo 原先附带的 17 篇说明以 `NOTES.md` 保留在各台目录中。所有截图统一压缩为宽 720 px 的 JPEG；Delphi 与 Lazarus 的截图分别来自各自的 `Binary/` 运行结果，少数缺失屏幕截图的条目由可执行程序运行时自动捕获或以同编号同源构建补齐，并在对应 `README.md` 中注明。
+
+---
 
 ## 编译与运行
 
@@ -268,6 +278,8 @@ pmmake demo\Lazarus\Render_Demo\pmmake.pms --build --mode=Release
 
 `Source/Render` 自带 `MemoryRaster_DefaultFont.RES` 与 `MemoryRaster_LargeFont.RES`；如需调整字符集，可自行重新生成字体库。
 
+---
+
 ## 版权与授权协议
 
 本仓库的原创源码、示例、截图与文档由老张（PassByYou888）编写整理，按根目录 [`LICENSE`](LICENSE) 的 **GNU General Public License v3.0 or later**（GPL-3.0-or-later）发布（Copyright (C) 2026 老张）；再分发或修改（包括二进制分发）时须遵守 GPLv3，提供对应源码并保留本声明及下述第三方归属。
@@ -280,6 +292,48 @@ pmmake demo\Lazarus\Render_Demo\pmmake.pms --build --mode=Release
 - **素材与专利**：内置位图字体（`MemoryRaster_DefaultFont.RES`、`LargeFont.RES` 等）与演示测试图片原始许可未逐项留档；SIFT/SURF、GrabCut、二维码/条码等算法可能涉及独立专利或商标，GPLv3 仅授予著作权许可，不提供专利授权或 FTO 分析。
 
 商业分发前请逐项核对上述第三方许可并补齐许可全文；本节不构成法律意见。本仓库按“现状”提供，不附带任何明示或暗示担保。
+
+---
+
+## 项目依赖关系
+
+- 本仓库为独立项目，未声明对其他同系列仓库的强制依赖；构建与运行所需的工具链、第三方组件与模型等条件见上文对应章节。
+
+---
+
+## 技术体系构成
+
+按项目源码文件归类：
+
+- 算法体系（S10）
+- 渲染与图形体系（S09）
+- 基础库体系（S01）
+
+---
+
+## 代码量统计
+
+- 代码行（非空、非注释）：1,609,508 行
+- 物理行：1,977,485 行
+- 代码文件：2,977 个
+- 语言构成：Pascal 1,607,156 行（99.9%）；Shell/Bat/PS 1,937 行（0.1%）；ASM 415 行（0.0%）
+- 统计口径：代码行为非空且非注释行，不统计二进制、窗体与工程描述文件。
+
+---
+
+## AI 重生成成本假设估算
+
+> 说明：本仓库代码不一定是全部由 AI 生成，很多可能由人工编写；以下仅为“如果本项目全部代码由 AI 从零重新生成”的假设性估算，不代表实际发生费用。价格按 2026 年 12 月 API 标价（1 美元 ≈ 7.1 元人民币）；假设白天工作（不使用 DeepSeek 夜间空闲折扣），按统计学估算，平均每个项目会失败 3 次以上；这里按 3 次失败保守计算（1 次成功 + 3 次失败重试，共 4 次尝试），每轮尝试按源码 token 的输入 5 倍、输出 2 倍计算，不含缓存与 Batch 折扣。
+>
+> 所有项目都不是凭空造出来的，而是在反反复复的失败、跌倒与重试中不断尝试做出来的，这也是 AI 智能体开发项目的常态。在智能体与 AI 时代普及之前，作者经常推翻自己的设计与架构；每一次推翻都是一次进步，每一次推翻也都是从头再来。大家可以从 ZServer4D，以及从 ZNet 到 ZNetV2 等项目的演进中看到这种蛛丝马迹。
+
+- 源码规模：约 18,712,518 tokens（按 3.34 字符/token 抽样换算）
+- 假设 token 消耗：输入约 374,250,360 tokens、输出约 149,700,144 tokens
+- DeepSeek（deepseek-v4-pro 白天价）：约 ¥7,410（$1,044）
+- Claude（Claude Sonnet 5.5/5.6）：约 ¥15,943（$2,246）
+- GPT（GPT-6.2 Sol）：约 ¥15,943（$2,246）
+
+---
 
 ## 完整截图
 
@@ -1183,32 +1237,6 @@ pmmake demo\Lazarus\Render_Demo\pmmake.pms --build --mode=Release
 
 ---
 
-## 技术体系构成
+## 关于作者
 
-按项目源码文件归类：
-
-- 算法体系（S10）
-- 渲染与图形体系（S09）
-- 基础库体系（S01）
-
-## 代码量统计
-
-- 代码行（非空、非注释）：1,609,508 行
-- 物理行：1,977,485 行
-- 代码文件：2,977 个
-- 语言构成：Pascal 1,607,156 行（99.9%）；Shell/Bat/PS 1,937 行（0.1%）；ASM 415 行（0.0%）
-- 统计口径：代码行为非空且非注释行，不统计二进制、窗体与工程描述文件。
-
----
-
-## AI 重生成成本假设估算
-
-> 说明：本仓库代码不一定是全部由 AI 生成，很多可能由人工编写；以下仅为“如果本项目全部代码由 AI 从零重新生成”的假设性估算，不代表实际发生费用。价格按 2026 年 12 月 API 标价（1 美元 ≈ 7.1 元人民币）；假设白天工作（不使用 DeepSeek 夜间空闲折扣），按统计学估算，平均每个项目会失败 3 次以上；这里按 3 次失败保守计算（1 次成功 + 3 次失败重试，共 4 次尝试），每轮尝试按源码 token 的输入 5 倍、输出 2 倍计算，不含缓存与 Batch 折扣。
->
-> 所有项目都不是凭空造出来的，而是在反反复复的失败、跌倒与重试中不断尝试做出来的，这也是 AI 智能体开发项目的常态。在智能体与 AI 时代普及之前，作者经常推翻自己的设计与架构；每一次推翻都是一次进步，每一次推翻也都是从头再来。大家可以从 ZServer4D，以及从 ZNet 到 ZNetV2 等项目的演进中看到这种蛛丝马迹。
-
-- 源码规模：约 18,712,518 tokens（按 3.34 字符/token 抽样换算）
-- 假设 token 消耗：输入约 374,250,360 tokens、输出约 149,700,144 tokens
-- DeepSeek（deepseek-v4-pro 白天价）：约 ¥7,410（$1,044）
-- Claude（Claude Sonnet 5.5/5.6）：约 ¥15,943（$2,246）
-- GPT（GPT-6.2 Sol）：约 ¥15,943（$2,246）
+**老张（QQ: 600585）** — 独立开发者（PassByYou888），长期维护 Z 系开源项目。项目与反馈：<https://github.com/PassByYou888>。

@@ -8,6 +8,8 @@ Licensed under GPL-3.0 — commercial use, copying and derivative work are not r
 
 **Full algorithm & solutions reference: [docs/ALGORITHMS.md](docs/ALGORITHMS.md) (Chinese, complete, 594 lines) · [docs/ALGORITHMS_en.md](docs/ALGORITHMS_en.md) (English summary).**
 
+---
+
 ## What is in the repository
 
 zAnalysis is organised in five layers — core foundation, rendering engine, statistical learning, industry solutions and runnable demos — with shared source for Delphi and FPC. Platform differences are absorbed by the rendering hosts and a small number of conditional defines.
@@ -21,6 +23,8 @@ zAnalysis is organised in five layers — core foundation, rendering engine, sta
 `docs/` holds the algorithm and solution reference. `ALGORITHMS.md` is the complete Chinese catalogue covering the core, linear algebra and numerical algorithms, statistics, fitting and interpolation, regression, machine learning and decision algorithms, optimisation, computer vision, charts, the rendering engine, industry solutions and domain models. `ALGORITHMS_en.md` is the English summary.
 
 `demo/` holds the demo projects and their documentation system, described below and in [demo/README.md](demo/README.md).
+
+---
 
 ## Raster library and rendering systems
 
@@ -71,6 +75,8 @@ The rendering layer is built on the pure-Pascal raster library `Z.MemoryRaster`,
 **Morphology, fonts and document detection.** The raster library ships a five-layer morphology stack: floating-point grey `TMorphomatics`, binary `TMorphologyBinaryzation`, segment/connected-run `TMorphologySegmentation` (including the `BuildGeometryV1/V2` paper implementations), run-length line detection `TMorphologyRCLines`, the `TMorphExp` morphology expression DSL, plus `SigmaGaussian`. `TFontRaster` handles glyph atlases and text rasterisation, with default and large font `RES` files and `MemoryRasterFont.zFont` in the repository; `DocumentTextDetector` finds document text and layout regions on rasters. The 60 `Z.MemoryRaster.CVTOOL.*` CV units share this pixel model and consume `TRasterPlane` and `TMRaster` directly.
 
 **Sequence frames, persistence and layers above.** `TSequenceMemoryRaster` packs multi-frame atlases into one raster and provides `BuildSequenceFrame`, `GetSequenceFrameRect`, `GetSequenceFrameOutput`, `ReverseSequence` and `GradientSequence`. Above the raster layer, `Z.DrawEngine` uses `TMRaster` as its render target for canvas, layers, text, vectors, shadows, blending, caching, animation and effects; `Z.DrawEngine.UI.*`, `Z.DrawEngine.Chart.*` and `ScriptChart` sit on DrawEngine; platform hosts `DrawInterfaceInFMX`, `DrawInterfaceInVCL`, `LCL_Opengl`, `LCLDrawEngineControl` and `LCLDrawEngineImage` only transfer final pixel frames to windows. See the 27 documents under `Source/Render/知识库/` (5 raster core, 3 image coding, 6 AGG, 4 rendering engine, Demo practice and appendices) and the `Render_Demo`, `CVTool_Demo` and `Chart_Demo` suites for runnable verification.
+
+---
 
 ## Full algorithm and solution catalogue
 
@@ -205,6 +211,8 @@ Every industry unit follows the same method: real photo/sensor input → vision 
 - **Retail, catering, customer service, HR and finance**: `RetailOps` Croston/seasonal index/EOQ/price elasticity/optimal pricing/ABC/basket lift, `Pricing` marginal margin/elasticity threshold/optimal discount, `MenuEng` menu-engineering quadrants, `Shelf / RealShelf / PhotoAudit` shelf availability, `Recommend` recommendation evaluation, `SupportTriage` CJK tokenisation + multinomial NB ticket triage, `Ticket` after-sales ticket classification and cost, `TalentFit` six-dimension recruitment matching, `CreditScore` scorecard (binning/WOE/IV/Logistic/AUC/Gini/KS/PSI/scale), `YieldFunnel` yield funnel, `PillCount` pill counting and packaging cost.
 - **Domain management-science models (8 units)**: `Z.Commerce.Growth` (growth funnel, GMV decomposition, two-proportion A/B test, sample size/power, RFM, CLV, CAC, GMROI, sell-through, return rate); `Z.Cost.LlmPlan` (LLM tiered cost planning, 13 APIs); `Z.Finance.Performance` (performance statistics, Brinson attribution, historical VaR/CVaR, max drawdown, downside deviation); `Z.Insurance.Actuarial` (Chain Ladder, loss/expense/combined ratio, deductible and excess expected loss, renewal rate); `Z.Ops.Manufacturing` (OEE, Takt, line balance, MTBF/MTTR, changeover-aware batch); `Z.Project.EVM` (earned value management, critical path, delay damages, retention); `Z.SaaS.Subscription` (MRR bridge, Rule of 40, Magic Number, cohort retention); `Z.MemoryRaster.Histogram` (HOG features).
 
+---
+
 ## Demo projects and documentation
 
 Five runnable suites live under `demo/Delphi/` and `demo/Lazarus/`: 866 demos in total, 427 for Delphi and 439 for FPC / Lazarus. Every demo has its own folder with source, project file, an individual `README.md` and a `screenshot.jpg`; every suite root carries an index `README.md` and a PascalMake script `pmmake.pms`.
@@ -216,6 +224,8 @@ Five runnable suites live under `demo/Delphi/` and `demo/Lazarus/`: 866 demos in
 - **Industry_Demo** (Delphi 187, Lazarus 187): 187 `Z.Industry.*` scenarios across manufacturing, inspection, textiles, food, energy, supply chain, retail and finance.
 
 Documentation has three levels: each demo's `README.md` gives its number, platform, purpose, source entry and build command, and embeds its screenshot; each suite's `README.md` indexes every demo with a one-line summary; [demo/README.md](demo/README.md) summarises the five suites and how to build them. The 17 notes originally shipped with Chart_Demo are kept as `NOTES.md` in the matching demo folders. All screenshots are compressed to 720 px wide JPEG files. Delphi and Lazarus captures come from their own `Binary/` runs; a small number of missing captures were generated at runtime or borrowed from the same-numbered sibling build, and the corresponding `README.md` says so.
+
+---
 
 ## Building and running
 
@@ -246,6 +256,8 @@ Keep the relative layout of `Source/`, `Source/Render/` and `Source/Learn/`: man
 
 `Source/Render` ships `MemoryRaster_DefaultFont.RES` and `MemoryRaster_LargeFont.RES`; regenerate the font library yourself if you need a different charset.
 
+---
+
 ## Copyright and license
 
 The original source, demos, screenshots and documentation in this repository were written or assembled by Lao Zhang (PassByYou888) and are released under the **GNU General Public License v3.0 or later** (GPL-3.0-or-later) in [`LICENSE`](LICENSE) (Copyright (C) 2026 Lao Zhang). Redistribution or modification (including binaries) must comply with GPLv3, provide the corresponding source, and retain this notice and the third-party attributions below.
@@ -258,6 +270,48 @@ The repository includes or adapts the following third-party sources and componen
 - **Assets and patents**: the original licenses of embedded bitmap fonts (`MemoryRaster_DefaultFont.RES`, `LargeFont.RES`, etc.) and demo/test images are not individually archived; SIFT/SURF, GrabCut, QR/barcode and similar algorithms may involve independent patents or trademarks. GPLv3 grants copyright permissions only and provides no patent license or FTO analysis.
 
 Verify each third-party license and add the corresponding full texts before commercial distribution; this section is not legal advice. This project is provided "as is", without express or implied warranties.
+
+---
+
+## Dependencies
+
+- This repository is a standalone project and declares no mandatory dependency on other repositories in the family; toolchains, third-party components, models and other build/runtime requirements are described in the corresponding sections above.
+
+---
+
+## Technology Systems
+
+Classified by source files:
+
+- Algorithms (S10)
+- Rendering & Graphics (S09)
+- Core Library (S01)
+
+---
+
+## Code Statistics
+
+- Code lines (non-empty, non-comment): 1,609,508
+- Physical lines: 1,977,485
+- Code files: 2,977
+- Language breakdown: Pascal 1,607,156 (99.9%); Shell/Bat/PS 1,937 (0.1%); ASM 415 (0.0%)
+- Counting rules: code lines are non-empty, non-comment lines; binaries and form/project descriptor files are excluded.
+
+---
+
+## Hypothetical AI Regeneration Cost Estimate
+
+> Note: This repository was not necessarily written entirely by AI; much of the code may be human-written. The figures below are only a hypothetical budget for regenerating the entire codebase with AI from scratch, not actual expenses. Based on December 2026 API list prices (1 USD ≈ 7.1 CNY), assuming daytime work (no DeepSeek off-peak discount) and, based on statistical estimates, an average of 3 or more failed attempts per project; here we conservatively assume 3 failures (1 success + 3 failed retries = 4 attempts in total), with 5x source tokens for input and 2x for output per attempt, excluding caching and Batch discounts.
+>
+> No project is conjured out of thin air: every project is built through repeated failures, setbacks, and retries, which is the normal way an AI agent develops software. Before agents and the AI era became mainstream, the author also frequently overturned his own designs and architectures; each overturn was a step forward, and each overturn meant starting over from scratch. Traces of this evolution can be seen in projects such as ZServer4D and in the path from ZNet to ZNetV2.
+
+- Source size: about 18,712,518 tokens (estimated at 3.34 characters/token)
+- Estimated token consumption: about 374,250,360 input tokens, about 149,700,144 output tokens
+- DeepSeek (deepseek-v4-pro daytime): about ¥7,410 ($1,044)
+- Claude (Claude Sonnet 5.5/5.6): about ¥15,943 ($2,246)
+- GPT (GPT-6.2 Sol): about ¥15,943 ($2,246)
+
+---
 
 ## Full screenshot gallery
 
@@ -1161,32 +1215,6 @@ The complete set of 866 demo screenshots follows, grouped by platform and suite;
 
 ---
 
-## Technology Systems
+## About the author
 
-Classified by source files:
-
-- Algorithms (S10)
-- Rendering & Graphics (S09)
-- Core Library (S01)
-
-## Code Statistics
-
-- Code lines (non-empty, non-comment): 1,609,508
-- Physical lines: 1,977,485
-- Code files: 2,977
-- Language breakdown: Pascal 1,607,156 (99.9%); Shell/Bat/PS 1,937 (0.1%); ASM 415 (0.0%)
-- Counting rules: code lines are non-empty, non-comment lines; binaries and form/project descriptor files are excluded.
-
----
-
-## Hypothetical AI Regeneration Cost Estimate
-
-> Note: This repository was not necessarily written entirely by AI; much of the code may be human-written. The figures below are only a hypothetical budget for regenerating the entire codebase with AI from scratch, not actual expenses. Based on December 2026 API list prices (1 USD ≈ 7.1 CNY), assuming daytime work (no DeepSeek off-peak discount) and, based on statistical estimates, an average of 3 or more failed attempts per project; here we conservatively assume 3 failures (1 success + 3 failed retries = 4 attempts in total), with 5x source tokens for input and 2x for output per attempt, excluding caching and Batch discounts.
->
-> No project is conjured out of thin air: every project is built through repeated failures, setbacks, and retries, which is the normal way an AI agent develops software. Before agents and the AI era became mainstream, the author also frequently overturned his own designs and architectures; each overturn was a step forward, and each overturn meant starting over from scratch. Traces of this evolution can be seen in projects such as ZServer4D and in the path from ZNet to ZNetV2.
-
-- Source size: about 18,712,518 tokens (estimated at 3.34 characters/token)
-- Estimated token consumption: about 374,250,360 input tokens, about 149,700,144 output tokens
-- DeepSeek (deepseek-v4-pro daytime): about ¥7,410 ($1,044)
-- Claude (Claude Sonnet 5.5/5.6): about ¥15,943 ($2,246)
-- GPT (GPT-6.2 Sol): about ¥15,943 ($2,246)
+**Lao Zhang (QQ: 600585)** — independent developer (PassByYou888), maintaining the Z-family open-source projects. Projects and feedback: <https://github.com/PassByYou888>.
