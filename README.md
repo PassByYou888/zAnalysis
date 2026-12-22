@@ -1179,3 +1179,20 @@ pmmake demo\Lazarus\Render_Demo\pmmake.pms --build --mode=Release
 <p><img src="demo/Lazarus/Industry_Demo/_488_Window/screenshot.jpg" width="300" alt="_488_Window — the same 2400 pieces, two sampler forms, two capability numbers"><br><sub><b>_488_Window</b> · the same 2400 pieces, two sampler forms, two capability numbers</sub></p>
 <p><img src="demo/Lazarus/Industry_Demo/_489_TolStack/screenshot.jpg" width="300" alt="_489_TolStack — three parts, each in tolerance, and one stack that will not fit"><br><sub><b>_489_TolStack</b> · three parts, each in tolerance, and one stack that will not fit</sub></p>
 
+---
+
+## 技术体系构成
+
+按项目源码文件归类：
+
+- 算法体系（S10）
+- 渲染与图形体系（S09）
+- 基础库体系（S01）
+
+## 代码量统计
+
+- 代码行（非空、非注释）：1,609,508 行
+- 物理行：1,977,485 行
+- 代码文件：2,977 个
+- 语言构成：Pascal 1,607,156 行（99.9%）；Shell/Bat/PS 1,937 行（0.1%）；ASM 415 行（0.0%）
+- 统计口径：代码行为非空且非注释行，不统计二进制、窗体与工程描述文件。

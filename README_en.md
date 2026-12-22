@@ -1157,3 +1157,20 @@ The complete set of 866 demo screenshots follows, grouped by platform and suite;
 <p><img src="demo/Lazarus/Industry_Demo/_488_Window/screenshot.jpg" width="300" alt="_488_Window — the same 2400 pieces, two sampler forms, two capability numbers"><br><sub><b>_488_Window</b> · the same 2400 pieces, two sampler forms, two capability numbers</sub></p>
 <p><img src="demo/Lazarus/Industry_Demo/_489_TolStack/screenshot.jpg" width="300" alt="_489_TolStack — three parts, each in tolerance, and one stack that will not fit"><br><sub><b>_489_TolStack</b> · three parts, each in tolerance, and one stack that will not fit</sub></p>
 
+---
+
+## Technology Systems
+
+Classified by source files:
+
+- Algorithms (S10)
+- Rendering & Graphics (S09)
+- Core Library (S01)
+
+## Code Statistics
+
+- Code lines (non-empty, non-comment): 1,609,508
+- Physical lines: 1,977,485
+- Code files: 2,977
+- Language breakdown: Pascal 1,607,156 (99.9%); Shell/Bat/PS 1,937 (0.1%); ASM 415 (0.0%)
+- Counting rules: code lines are non-empty, non-comment lines; binaries and form/project descriptor files are excluded.
