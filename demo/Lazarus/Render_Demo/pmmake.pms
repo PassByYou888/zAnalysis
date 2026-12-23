@@ -24,3 +24,13 @@ enumerate '_*\*.lpr' as SRC begin
     source = '${SRC}';
   end
 end
+
+# Helper console probes under Common (GDI/diagnostic tools).
+enumerate 'Common\*.lpr' as SRC begin
+  project begin
+    source = '${SRC}';
+    kind = console;
+    output = '..\Binary';
+    intdir = '..\Temp\lib';
+  end
+end
