@@ -904,19 +904,25 @@ function TDETexture_FMX.GetTexture: TTexture;
 var
   newbmp: TMRaster;
 begin
-  if FTexture = nil then
+  if (FTexture = nil) or IsChanged then
     begin
-      FTexture := TTexture.Create;
-      FTexture.Style := [TTextureStyle.Dynamic];
-      FTexture.MinFilter := TTextureFilter.Linear;
-      FTexture.MagFilter := TTextureFilter.Linear;
-      FTexture.PixelFormat := TPixelFormat.BGRA;
-      FTexture.SetSize(width, height);
-      FTexture.Initialize;
+      if FTexture = nil then
+        begin
+          FTexture := TTexture.Create;
+          FTexture.Style := [TTextureStyle.Dynamic];
+          FTexture.MinFilter := TTextureFilter.Linear;
+          FTexture.MagFilter := TTextureFilter.Linear;
+          FTexture.PixelFormat := TPixelFormat.BGRA;
+          FTexture.SetSize(width, height);
+          FTexture.Initialize;
+        end
+      else
+          FTexture.SetSize(width, height);
 
       newbmp := FormatAsBGRA;
       FTexture.UpdateTexture(newbmp.Bits, width * 4);
       DisposeObject(newbmp);
+      IsChanged := False;
     end;
   DrawUsage;
   Result := FTexture;
@@ -926,10 +932,12 @@ end;
 
 function TDETexture_FMX.GetTexture: TBitmap;
 begin
-  if FTexture = nil then
+  if (FTexture = nil) or IsChanged then
     begin
-      FTexture := TBitmap.Create;
+      if FTexture = nil then
+          FTexture := TBitmap.Create;
       MemoryBitmapToBitmap(self, FTexture);
+      IsChanged := False;
     end;
   DrawUsage;
   Result := FTexture;

@@ -781,6 +781,7 @@ type
   TDrawEngine_Raster = class(TDrawEngineInterface)
   private
     FMemory: TDETexture;
+    FWorkRaster: TMRaster;
     FUsedAgg: Boolean;
     FEngine: TDrawEngine;
     FFreeEngine: Boolean;
@@ -5137,6 +5138,7 @@ begin
   inherited Create;
   FEngine := nil;
   FMemory := DefaultTextureClass.Create;
+  FWorkRaster := nil;
   FUsedAgg := True;
   FFreeEngine := False;
   FTextCoordinates := TSoftRaster_TextCoordinate_List.Create;
@@ -5369,6 +5371,12 @@ end;
 
 procedure TDrawEngine_Raster.Flush;
 begin
+  { A raster pass renders straight into WorkMemory, so every flush changes the
+    caller's raster without changing its pointer or size.  Mark it dirty here;
+    texture presenters (OpenGL externals and FMX TBitmap cache) watch IsChanged
+    to re-upload the pixels on the next frame. }
+  if FWorkRaster <> nil then
+      FWorkRaster.IsChanged := True;
 end;
 
 procedure TDrawEngine_Raster.ResetState;
@@ -5682,6 +5690,7 @@ end;
 
 procedure TDrawEngine_Raster.SetWorkMemory(m: TMRaster);
 begin
+  FWorkRaster := m;
   Memory.SetWorkMemory(m);
   Engine.SetSize(m);
 end;
