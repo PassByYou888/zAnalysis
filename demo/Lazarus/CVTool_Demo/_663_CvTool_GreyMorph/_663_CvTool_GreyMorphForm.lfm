@@ -8,4 +8,12 @@ object DemoForm: TCV663Form
   Font.Height = -16
   Font.Name = 'Segoe UI'
   Position = poScreenCenter
+  inline Surface: TCVSurface
+    Left = 0
+    Top = 0
+    Width = 1460
+    Height = 944
+    Align = alClient
+    TabOrder = 0
+  end
 end

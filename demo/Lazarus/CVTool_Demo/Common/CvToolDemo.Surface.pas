@@ -130,6 +130,7 @@ type
     constructor Create(AOwner: TComponent;
       const APageFactory: TCVPageFactory); reintroduce; overload;
     destructor Destroy; override;
+    procedure AttachHost(AHost: TForm; const AFactory: TCVPageFactory);
     procedure Execute;
     property Page: TCVPage read FPage;
   end;
@@ -147,6 +148,24 @@ const
 function LclColor(const C: TRColor): TColor;
 begin
   Result := TColor(Cardinal(C) and $00FFFFFF);
+end;
+
+{ Called by the enclosing form after its .lfm has streamed this frame.  The
+  streamed constructor runs Create(AOwner) only, so host wiring stays here
+  instead of relying on the runtime-only constructor overload. }
+procedure TCVSurface.AttachHost(AHost: TForm; const AFactory: TCVPageFactory);
+begin
+  FHost := AHost;
+  FFactory := AFactory;
+  if View <> nil then
+    begin
+      View.OnRender := ViewRender;
+      View.OnMouseDown := ViewMouseDown;
+      View.OnMouseMove := ViewMouseMove;
+      View.OnMouseUp := ViewMouseUp;
+    end;
+  OnResize := FrameResize;
+  ApplyTheme;
 end;
 
 constructor TCVSurface.Create(AOwner: TComponent);
@@ -999,5 +1018,8 @@ begin
   LogChips;
   Application.Run;
 end;
+
+initialization
+  Classes.RegisterClass(TCVSurface);
 
 end.

@@ -26,13 +26,11 @@ uses
 
 type
   TCV611Form = class(TForm)
-  private
-    FSurface: TCVSurface;
+    Surface: TCVSurface;
   public
     { Creates the surface (which prepares the page) and runs it: automated
       modes exit, interactive mode enters the message loop. }
     procedure SetupDemo;
-    destructor Destroy; override;
   end;
 
 var
@@ -44,15 +42,7 @@ implementation
 
 procedure TCV611Form.SetupDemo;
 begin
-  FSurface := TCVSurface.Create(Self, @CreatePage);
-  FSurface.Execute;
+  Surface.AttachHost(Self, @CreatePage);
+  Surface.Execute;
 end;
-
-destructor TCV611Form.Destroy;
-begin
-  FSurface.Free;
-  FSurface := nil;
-  inherited Destroy;
-end;
-
 end.
