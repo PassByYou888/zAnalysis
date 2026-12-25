@@ -1,0 +1,16 @@
+object Demo: TDemo
+  Left = 0
+  Top = 0
+  Caption = 'Z UI 326  -  control set'
+  ClientHeight = 520
+  ClientWidth = 760
+  Position = poScreenCenter
+  object GLView: TDrawEngine_OpenGL
+    Left = 0
+    Top = 0
+    Width = 760
+    Height = 520
+    Align = alClient
+  end
+end
+

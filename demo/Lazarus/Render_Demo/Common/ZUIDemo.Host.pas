@@ -78,6 +78,8 @@ const
 
 type
   TZUIDemoForm = class(TForm)
+    { Streamed from the demo .lfm; the host binds its events in FormShow. }
+    GLView: TDrawEngine_OpenGL;
   private    FShotFile: string;
     { --dump: write every view's class, absolute rectangle and caption to a TSV
       once the page has settled, so a reviewer can hold the layout numbers and
@@ -112,6 +114,7 @@ type
     FBackdropFile: string;
     procedure ToggleBackdrop;
     procedure DoShots;
+    procedure BindView;
     procedure DoDump;
     { Diagnostic mode: replaces LCL's modal error box with one trace line plus
       an exit, so a headless run fails loudly instead of hanging in a dialog. }
@@ -294,6 +297,26 @@ begin
     end;
 end;
 
+procedure TZUIDemoForm.BindView;
+begin
+  if GLView = nil then
+    begin
+      GLView := TDrawEngine_OpenGL.Create(Self);
+      GLView.Name := 'GLView';
+    end;
+  FView := GLView;
+  FView.Parent := Self;
+  FView.Align := alClient;
+  FView.TabStop := False;
+  FView.OnRender := GLRender;
+  FView.OnSoftRender := SoftRender;
+  FView.OnMouseDown := ViewMouseDown;
+  FView.OnMouseMove := ViewMouseMove;
+  FView.OnMouseUp := ViewMouseUp;
+  FView.OnMouseWheel := ViewMouseWheel;
+  FView.OnMouseLeave := ViewMouseLeave;
+end;
+
 constructor TZUIDemoForm.CreateNew(AOwner: TComponent; Num: Integer = 0);
 var
   i: Integer;
@@ -415,17 +438,11 @@ begin
   Constraints.MinWidth := Round(ClientWidth * 0.55);
   Constraints.MinHeight := Round(ClientHeight * 0.55);
 
-  FView := TDrawEngine_OpenGL.Create(Self);
-  FView.Parent := Self;
-  FView.Align := alClient;
-  FView.TabStop := False;
-  FView.OnRender := GLRender;
-  FView.OnSoftRender := SoftRender;
-  FView.OnMouseDown := ViewMouseDown;
-  FView.OnMouseMove := ViewMouseMove;
-  FView.OnMouseUp := ViewMouseUp;
-  FView.OnMouseWheel := ViewMouseWheel;
-  FView.OnMouseLeave := ViewMouseLeave;
+  { Num = 0 keeps the old CreateNew path (a runtime view).  A streamed form
+    (.Create) fills GLView from its .lfm after this constructor, so FormShow
+    calls BindView once the design file has been read. }
+  if Num = 0 then
+      BindView;
 
   OnKeyDown := FormKeyDown;
   OnKeyPress := FormKeyPress;
@@ -762,6 +779,8 @@ end;
 
 procedure TZUIDemoForm.FormShow(Sender: TObject);
 begin
+  if FView = nil then
+      BindView;
   FormResize(Sender);
   if FStartBackdrop then
       ToggleBackdrop;
