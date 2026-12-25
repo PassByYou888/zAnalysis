@@ -29,10 +29,12 @@ unit Z.Industry.RealShelf;
 }
 
 {$DEFINE FPC_DELPHI_MODE}
-{ The define alone does nothing: Z.Define.inc is what turns it into {$MODE
-  delphi} and the library-wide switches.  Without this line the unit was built
-  in the default fpc mode, where 'out' parameters do not exist and the unit
-  could not compile at all on fpc. }
+{ The define alone does nothing: Z.Define.inc maps it to the Delphi compiler
+  mode and the library-wide switches. Avoid writing a directive-shaped token
+  inside this comment because Delphi closes plain brace comments at its
+  closing brace. Without this line the unit was built in the default fpc
+  mode, where 'out' parameters do not exist and the unit could not compile
+  on fpc. }
 {$I ..\Z.Define.inc}
 
 interface

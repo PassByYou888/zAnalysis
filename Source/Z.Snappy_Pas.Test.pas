@@ -1,4 +1,4 @@
-﻿// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
 // test Snappy compression / decompression for pascal (delphi/fpc)
 // create by.qq600585
 // ---------------------------------------------------------------------------
@@ -67,8 +67,13 @@ var
 begin
   patLen := Length(Pattern);
   SetLength(Result, TotalLen);
-  for i := 0 to TotalLen - 1 do
-      Result[i] := Pattern[i mod patLen];
+  // Use a while loop: FPC i386 rejects Int64 for-loop counters with "Ordinal expression expected".
+  i := 0;
+  while i < TotalLen do
+  begin
+    Result[i] := Pattern[i mod patLen];
+    Inc(i);
+  end;
 end;
 
 function TSnappyTester.RandomBytes(Len: Int64): TByteArray;
@@ -76,8 +81,13 @@ var
   i: Int64;
 begin
   SetLength(Result, Len);
-  for i := 0 to Len - 1 do
-      Result[i] := Random(256);
+  // Use a while loop: FPC i386 rejects Int64 for-loop counters with "Ordinal expression expected".
+  i := 0;
+  while i < Len do
+  begin
+    Result[i] := Random(256);
+    Inc(i);
+  end;
 end;
 
 function TSnappyTester.GenerateJsonData(RecordCount: Integer): TByteArray;
@@ -147,11 +157,16 @@ var
   i: Int64;
 begin
   SetLength(Result, TotalLen);
-  for i := 0 to TotalLen - 1 do
+  // Use a while loop: FPC i386 rejects Int64 for-loop counters with "Ordinal expression expected".
+  i := 0;
+  while i < TotalLen do
+  begin
     if Random(100) < 5 then
         Result[i] := Random(256)
     else
         Result[i] := Fill;
+    Inc(i);
+  end;
 end;
 
 function TSnappyTester.GenerateBinaryRepeatingPattern(TotalLen: Int64): TByteArray;
@@ -160,8 +175,13 @@ var
   pat: TByteArray;
 begin
   SetLength(pat, 256);
-  for i := 0 to 255 do
-      pat[i] := i;
+  // Use a while loop: FPC i386 rejects Int64 for-loop counters with "Ordinal expression expected".
+  i := 0;
+  while i < 256 do
+  begin
+    pat[i] := Byte(i);
+    Inc(i);
+  end;
   Result := RepeatingBytes(pat, TotalLen);
 end;
 

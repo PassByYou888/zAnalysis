@@ -1,4 +1,4 @@
-﻿unit Z.Industry.FabricFast;
+unit Z.Industry.FabricFast;
 
 {
   Tier one of a two tier line inspector.
@@ -40,6 +40,7 @@
 
 {$IFDEF FPC}
 {$MODE DELPHI}
+{$MODESWITCH NestedProcVars}
 {$H+}
 {$ENDIF}
 
@@ -64,6 +65,14 @@ const
   FastAbsCoarse = 0.04;  { 10 of 255, a soft blotch is a small number }
 
 type
+  { FPC 3.2.2 has no anonymous methods; a nested procedure variable is its
+    callback carrier and matches Z.Core.TFPCParallel_P32. }
+  {$IFDEF FPC}
+  TFastBandJob = TFPCParallel_P32;
+  {$ELSE}
+  TFastBandJob = TDelphiParallel_P32;
+  {$ENDIF}
+
   TFastCand = record
     X0, Y0, X1, Y1: Integer;
     Peak: Single;
@@ -275,16 +284,23 @@ implementation
 
 uses
 {$IFDEF FPC}
-  { Free Pascal keeps the flat unit namespace: Winapi.Windows is Delphi's name
-    for the same unit }
+  {$IFDEF MSWINDOWS}
+  { FPC Windows still needs the Win32 QPC API for sub-millisecond timings. }
   Windows,
+  {$ENDIF}
 {$ELSE}
-  Winapi.Windows,
+  { Delphi RTL provides a high-resolution cross-platform timestamp:
+    QPC on Windows, monotonic clocks on Linux/macOS/Android/iOS. }
+  System.Diagnostics,
 {$ENDIF}
   SyncObjs;
 
 var
+{$IFDEF FPC}
+{$IFDEF MSWINDOWS}
   GQpcFreq: Int64 = 0;
+{$ENDIF}
+{$ENDIF}
 
   { FastCropMs and friends are one set of globals shared by every caller.  With
     two frames inside tier two at once, one frame's SetLength could move the
@@ -321,13 +337,20 @@ begin
   end;
 end;
 
-{ wall clock at microsecond resolution.  GetTimeTick is a millisecond counter
-  whose step on this machine is 15.6 ms, so every stage shorter than that
-  reported the same round number and the breakdown could not be read at all. }
+{ wall clock in milliseconds.  GetTimeTick is a millisecond counter whose
+  step on Windows is typically 15.6 ms, so every stage shorter than that
+  reported the same round number and the breakdown could not be read at all.
+  Use the RTL high-resolution timestamp on Delphi targets (QPC / monotonic
+  clock), keep Win32 QPC on FPC Windows, and fall back to Z.Core.GetTimeTick
+  on other FPC targets. }
 function FastNowMs: Double;
+{$IFDEF FPC}
+{$IFDEF MSWINDOWS}
 var
   C: Int64;
+{$ENDIF}
 begin
+{$IFDEF MSWINDOWS}
   if GQpcFreq = 0 then
     begin
       if not QueryPerformanceFrequency(GQpcFreq) or (GQpcFreq <= 0) then
@@ -335,7 +358,15 @@ begin
     end;
   QueryPerformanceCounter(C);
   Result := C * 1000 / GQpcFreq;
+{$ELSE}
+  Result := Double(GetTimeTick());
+{$ENDIF}
 end;
+{$ELSE}
+begin
+  Result := TStopwatch.GetTimeStamp * 1000 / TStopwatch.Frequency;
+end;
+{$ENDIF}
 
 { ---- the band pool ----
 
@@ -370,7 +401,7 @@ type
 
 var
   GPool: array of TFastWorker;
-  GJob: TDelphiParallel_P32;
+  GJob: TFastBandJob;
   GBandLo: TArray<Integer>;
   GBlocks: Integer;
   GJobsDone: Integer;
@@ -401,7 +432,7 @@ begin
     if Assigned(GJob) and (FBand < GBlocks) then
         GJob(FBand);
   except
-    InterlockedIncrement(GJobError);
+    AtomInc(GJobError);
   end;
 end;
 
@@ -413,7 +444,7 @@ begin
       if Terminated then
           Break;
       DoBand;
-      InterlockedIncrement(GJobsDone);
+      AtomInc(GJobsDone);
     end;
 end;
 
@@ -455,7 +486,7 @@ end;
   GBandLo[pass] .. GBandLo[pass + 1] - 1 and the width of the run is GBlocks.
   One run at a time: the table, the job and the counters are one set for the
   whole unit, so a second caller waits here rather than overwriting them. }
-procedure FastRunBands(const N, Align, MinPer: Integer; const Job: TDelphiParallel_P32);
+procedure FastRunBands(const N, Align, MinPer: Integer; const Job: TFastBandJob);
 var
   I, K: Integer;
 begin
@@ -485,9 +516,10 @@ begin
     try
       Job(0);
     except
-      InterlockedIncrement(GJobError);
+      AtomInc(GJobError);
     end;
-    while InterlockedCompareExchange(GJobsDone, 0, 0) < K - 1 do
+    { AtomInc(..., 0) is an atomic read of the shared completion counter. }
+    while AtomInc(GJobsDone, 0) < K - 1 do
         Sleep(0);
     GJob := nil;
     if GJobError <> 0 then
@@ -604,7 +636,10 @@ procedure FindStreaks(const Prof: PDouble; const N: Integer; const Scale: Double
   const Rad: Integer; const AbsThr: Double; const Axis: Integer);
 var
   I, Lo, Hi, Cnt, Run0, Bin, K: Integer;
+  A, B, Q: Integer;
   Sum, Inv, Med, Thr, Dev, MaxDev: Double;
+  Pk: Double;
+  S: TFastStreak;
   Hh: array[0..511] of Integer;
   Runs: array of Integer;
 begin
@@ -706,10 +741,10 @@ begin
           Run0 := I;
           while (I < N) and (GProfDev[I] > Thr) do
               Inc(I);
-          var A := Run0;
-          var B := I - 1;
-          var Pk := 0.0;
-          for var Q := A to B do
+          A := Run0;
+          B := I - 1;
+          Pk := 0.0;
+          for Q := A to B do
               if GProfDev[Q] > Pk then
                   Pk := GProfDev[Q];
 
@@ -724,7 +759,6 @@ begin
               Continue;
             end;
 
-          var S: TFastStreak;
           S.Axis := Axis;
           S.A := A;
           S.B := B;
@@ -801,7 +835,57 @@ end;
   middle of a row the count is constant, so it becomes one multiply. }
 
 procedure BoxMeanH8(const Src: PByte; const Dst: PWord; const W, H, Rad: Integer);
+{$IFDEF FPC}
+  procedure BandBoxMeanH8(P: Integer);
+    var
+      X, Y, K, Lo, X0, Row, Y1, D, Cnt: Integer;
+      Sum: Int32;
+      Inv: Double;
+    begin
+      Y1 := GBandLo[P + 1] - 1;
+      D := 2 * Rad + 1;
+      { the row window count only changes in the two border ramps, so one multiply
+        by the reciprocal covers the middle of the row.  Measured against a 64 bit
+        integer reciprocal multiply this float form wins on this CPU: the FPU does
+        int to extended to int in the pipeline, while the integer form needs two
+        32 bit multiplies per pixel. }
+      Inv := 256 / D;
+      for Y := GBandLo[P] to Y1 do
+        begin
+          Row := Y * W;
+          Sum := 0;
+          for X := 0 to Rad do
+              Sum := Sum + Src[Row + X];
+          for X := 0 to Rad - 1 do
+            begin
+              Dst[Row + X] := Round(Sum * 256 / (X + Rad + 1));
+              Sum := Sum + Src[Row + X + Rad + 1];
+            end;
+          for X := Rad to W - 2 - Rad do
+            begin
+              Dst[Row + X] := Round(Sum * Inv);
+              Sum := Sum + Src[Row + X + Rad + 1] - Src[Row + X - Rad];
+            end;
+          X0 := W - 1 - Rad;
+          Lo := X0 - Rad;
+          if Lo < 0 then
+              Lo := 0;
+          Sum := 0;
+          for K := Lo to W - 1 do
+              Sum := Sum + Src[Row + K];
+          for X := X0 to W - 1 do
+            begin
+              Cnt := W - (X - Rad);
+              Dst[Row + X] := Round(Sum * 256 / Cnt);
+              Sum := Sum - Src[Row + X - Rad];
+            end;
+        end;
+  end;
+{$ENDIF}
 begin
+{$IFDEF FPC}
+  FastRunBands(H, 1, 28, BandBoxMeanH8);
+{$ELSE}
   FastRunBands(H, 1, 28,
     procedure(P: Integer)
     var
@@ -848,10 +932,56 @@ begin
             end;
         end;
     end);
+{$ENDIF}
 end;
 
 procedure BoxMeanH16(const Src: PWord; const Dst: PWord; const W, H, Rad: Integer);
+{$IFDEF FPC}
+  procedure BandBoxMeanH16(P: Integer);
+    var
+      X, Y, K, Lo, X0, Row, Y1, D, Cnt: Integer;
+      Sum: Int32;
+      Inv: Double;
+    begin
+      Y1 := GBandLo[P + 1] - 1;
+      D := 2 * Rad + 1;
+      Inv := 1 / D;
+      for Y := GBandLo[P] to Y1 do
+        begin
+          Row := Y * W;
+          Sum := 0;
+          for X := 0 to Rad do
+              Sum := Sum + Src[Row + X];
+          for X := 0 to Rad - 1 do
+            begin
+              Dst[Row + X] := Round(Sum / (X + Rad + 1));
+              Sum := Sum + Src[Row + X + Rad + 1];
+            end;
+          for X := Rad to W - 2 - Rad do
+            begin
+              Dst[Row + X] := Round(Sum * Inv);
+              Sum := Sum + Src[Row + X + Rad + 1] - Src[Row + X - Rad];
+            end;
+          X0 := W - 1 - Rad;
+          Lo := X0 - Rad;
+          if Lo < 0 then
+              Lo := 0;
+          Sum := 0;
+          for K := Lo to W - 1 do
+              Sum := Sum + Src[Row + K];
+          for X := X0 to W - 1 do
+            begin
+              Cnt := W - (X - Rad);
+              Dst[Row + X] := Round(Sum / Cnt);
+              Sum := Sum - Src[Row + X - Rad];
+            end;
+        end;
+  end;
+{$ENDIF}
 begin
+{$IFDEF FPC}
+  FastRunBands(H, 1, 28, BandBoxMeanH16);
+{$ELSE}
   FastRunBands(H, 1, 28,
     procedure(P: Integer)
     var
@@ -893,6 +1023,7 @@ begin
             end;
         end;
     end);
+{$ENDIF}
 end;
 
 { the vertical box mean.  Two versions, one arithmetic: the ring one reads each
@@ -911,7 +1042,72 @@ end;
   The slot that leaves and the slot that enters are the same one - they differ by
   exactly 2*Rad+1 - so the drop always runs before the fill. }
 procedure BoxMeanV16Ring(const Tmp, Dst: PWord; const W, H, Rad: Integer);
+{$IFDEF FPC}
+  procedure BandBoxMeanV16Ring(P: Integer);
+    var
+      X, Y, Lo, Hi, Cnt, X0, X1, BW, Rings, Slot: Integer;
+      Inv: Double;
+      Col: TArray<Int32>;
+      Ring: TArray<Word>;
+    begin
+      X0 := GBandLo[P];
+      X1 := GBandLo[P + 1] - 1;
+      if X1 < X0 then
+          Exit;
+      BW := X1 - X0 + 1;
+      Rings := 2 * Rad + 1;
+      SetLength(Col, BW);
+      SetLength(Ring, Rings * BW);
+      for X := 0 to BW - 1 do
+          Col[X] := 0;
+      Hi := Rad;
+      if Hi > H - 1 then
+          Hi := H - 1;
+      for Y := 0 to Hi do
+        begin
+          Slot := (Y mod Rings) * BW;
+          for X := 0 to BW - 1 do
+            begin
+              Ring[Slot + X] := Tmp[Y * W + X0 + X];
+              Col[X] := Col[X] + Ring[Slot + X];
+            end;
+        end;
+      for Y := 0 to H - 1 do
+        begin
+          Lo := Y - Rad;
+          if Lo < 0 then
+              Lo := 0;
+          Hi := Y + Rad;
+          if Hi > H - 1 then
+              Hi := H - 1;
+          Cnt := Hi - Lo + 1;
+          { the count is a function of the row, so the reciprocal is hoisted out of
+            the column loop }
+          Inv := 1 / Cnt;
+          for X := 0 to BW - 1 do
+              Dst[Y * W + X0 + X] := Round(Col[X] * Inv);
+          if Y - Rad >= 0 then
+            begin
+              Slot := ((Y - Rad) mod Rings) * BW;
+              for X := 0 to BW - 1 do
+                  Col[X] := Col[X] - Ring[Slot + X];
+            end;
+          if Y + Rad + 1 <= H - 1 then
+            begin
+              Slot := ((Y + Rad + 1) mod Rings) * BW;
+              for X := 0 to BW - 1 do
+                begin
+                  Ring[Slot + X] := Tmp[(Y + Rad + 1) * W + X0 + X];
+                  Col[X] := Col[X] + Ring[Slot + X];
+                end;
+            end;
+        end;
+  end;
+{$ENDIF}
 begin
+{$IFDEF FPC}
+  FastRunBands(W, 1, 28, BandBoxMeanV16Ring);
+{$ELSE}
   FastRunBands(W, 1, 28,
     procedure(P: Integer)
     var
@@ -973,13 +1169,58 @@ begin
             end;
         end;
     end);
+{$ENDIF}
 end;
 
 { the same window straight out of the plane: every row is read when it enters the
   window and again when it leaves, three bytes in and out per pixel instead of
   two.  Kept as the A/B partner of the ring. }
 procedure BoxMeanV16Direct(const Tmp, Dst: PWord; const W, H, Rad: Integer);
+{$IFDEF FPC}
+  procedure BandBoxMeanV16Direct(P: Integer);
+    var
+      X, Y, Lo, Hi, Cnt, X0, X1: Integer;
+      Inv: Double;
+      Col: TArray<Int32>;
+    begin
+      X0 := GBandLo[P];
+      X1 := GBandLo[P + 1] - 1;
+      if X1 < X0 then
+          Exit;
+      SetLength(Col, X1 - X0 + 1);
+      for X := X0 to X1 do
+          Col[X - X0] := 0;
+      Hi := Rad;
+      if Hi > H - 1 then
+          Hi := H - 1;
+      for Y := 0 to Hi do
+        for X := X0 to X1 do
+            Col[X - X0] := Col[X - X0] + Tmp[Y * W + X];
+      for Y := 0 to H - 1 do
+        begin
+          Lo := Y - Rad;
+          if Lo < 0 then
+              Lo := 0;
+          Hi := Y + Rad;
+          if Hi > H - 1 then
+              Hi := H - 1;
+          Cnt := Hi - Lo + 1;
+          Inv := 1 / Cnt;
+          for X := X0 to X1 do
+              Dst[Y * W + X] := Round(Col[X - X0] * Inv);
+          if Y + Rad + 1 <= H - 1 then
+              for X := X0 to X1 do
+                  Col[X - X0] := Col[X - X0] + Tmp[(Y + Rad + 1) * W + X];
+          if Y - Rad >= 0 then
+              for X := X0 to X1 do
+                  Col[X - X0] := Col[X - X0] - Tmp[(Y - Rad) * W + X];
+        end;
+  end;
+{$ENDIF}
 begin
+{$IFDEF FPC}
+  FastRunBands(W, 1, 28, BandBoxMeanV16Direct);
+{$ELSE}
   FastRunBands(W, 1, 28,
     procedure(P: Integer)
     var
@@ -1020,6 +1261,7 @@ begin
                   Col[X - X0] := Col[X - X0] - Tmp[(Y - Rad) * W + X];
         end;
     end);
+{$ENDIF}
 end;
 
 procedure BoxMeanV16(const Tmp, Dst: PWord; const W, H, Rad: Integer);
@@ -1125,8 +1367,206 @@ procedure BoxMeansFused(const Src: PByte; const Dst8, Dst32: PWord;
   const W, H, RadF, RadC: Integer);
 var
   Halo: Integer;
+{$IFDEF FPC}
+  procedure BandBoxMeansFused(P: Integer);
+    var
+      Xs, Xe, Xa, Xb, BW, BWc, X, Y, Cnt, Lo, Hi, NF, NC, R: Integer;
+      Sum: Int32;
+      Inv: Double;
+      Row8: TArray<Word>;
+      RingF, RingC: TArray<Word>;
+      ColF, ColC: TArray<Int32>;
+
+      { fine horizontal pass of one luma row into its ring slot }
+      procedure FineRow(const Yr: Integer);
+      var
+        I, Lo, Hi, Cnt: Integer;
+        Sm: Int32;
+        Inv8: Double;
+        Dst: PWord;
+        SrcRow: PByte;
+      begin
+        Dst := @RingF[(Yr mod NF) * BW];
+        SrcRow := PByte(@Src[Yr * W]);
+        Inv8 := 256 / (2 * RadF + 1);
+        Lo := Xa - RadF;
+        if Lo < 0 then
+            Lo := 0;
+        Hi := Xa + RadF;
+        if Hi > W - 1 then
+            Hi := W - 1;
+        Sm := 0;
+        for I := Lo to Hi do
+            Sm := Sm + SrcRow[I];
+        for I := Xa to Xb do
+          begin
+            Lo := I - RadF;
+            if Lo < 0 then
+                Lo := 0;
+            Hi := I + RadF;
+            if Hi > W - 1 then
+                Hi := W - 1;
+            if (I >= RadF) and (I <= W - 2 - RadF) then
+                Dst[I - Xa] := Round(Sm * Inv8)
+            else
+              begin
+                Cnt := Hi - Lo + 1;
+                Dst[I - Xa] := Round(Sm * 256 / Cnt);
+              end;
+            if Hi < W - 1 then
+                Sm := Sm + SrcRow[Hi + 1];
+            { the window's left edge stops being clamped at I = RadF, and the
+              sample leaving it then is I - RadF itself - index zero included }
+            if I >= RadF then
+                Sm := Sm - SrcRow[Lo];
+          end;
+      end;
+
+      { coarse horizontal pass of the box8 row just built, into its ring slot }
+      procedure CoarseRow(const Yr: Integer);
+      var
+        I, Lo, Hi: Integer;
+        Sm: Int32;
+        Inv16: Double;
+        Dst: PWord;
+      begin
+        Dst := @RingC[(Yr mod NC) * BWc];
+        Inv16 := 1 / (2 * RadC + 1);
+        Lo := Xs - RadC;
+        if Lo < 0 then
+            Lo := 0;
+        Hi := Xs + RadC;
+        if Hi > W - 1 then
+            Hi := W - 1;
+        Sm := 0;
+        for I := Lo to Hi do
+            Sm := Sm + Row8[I - Xa];
+        for I := Xs to Xe do
+          begin
+            Lo := I - RadC;
+            if Lo < 0 then
+                Lo := 0;
+            Hi := I + RadC;
+            if Hi > W - 1 then
+                Hi := W - 1;
+            if (I >= RadC) and (I <= W - 2 - RadC) then
+                Dst[I - Xs] := Round(Sm * Inv16)
+            else
+                Dst[I - Xs] := Round(Sm / (Hi - Lo + 1));
+            if Hi < W - 1 then
+                Sm := Sm + Row8[Hi + 1 - Xa];
+            if I >= RadC then
+                Sm := Sm - Row8[Lo - Xa];
+          end;
+      end;
+
+    begin
+      Xs := GBandLo[P];
+      Xe := GBandLo[P + 1] - 1;
+      if Xe < Xs then
+          Exit;
+      Xa := Xs - Halo;
+      if Xa < 0 then
+          Xa := 0;
+      Xb := Xe + Halo;
+      if Xb > W - 1 then
+          Xb := W - 1;
+      BW := Xb - Xa + 1;
+      BWc := Xe - Xs + 1;
+      NF := 2 * RadF + 2;
+      NC := 2 * RadC + 2;
+      SetLength(Row8, BW);
+      SetLength(RingF, NF * BW);
+      SetLength(RingC, NC * BWc);
+      SetLength(ColF, BW);
+      SetLength(ColC, BWc);
+      FillChar(ColF[0], BW * SizeOf(Int32), 0);
+      FillChar(ColC[0], BWc * SizeOf(Int32), 0);
+
+      { the rows above the first window, so the running sum is whole when the
+        first output row asks for it }
+      for R := 0 to RadF - 1 do
+        if R <= H - 1 then
+          begin
+            FineRow(R);
+            for X := 0 to BW - 1 do
+                ColF[X] := ColF[X] + RingF[(R mod NF) * BW + X];
+          end;
+
+      for Y := 0 to H - 1 do
+        begin
+          if Y + RadF <= H - 1 then
+            begin
+              FineRow(Y + RadF);
+              for X := 0 to BW - 1 do
+                  ColF[X] := ColF[X] + RingF[((Y + RadF) mod NF) * BW + X];
+            end;
+          if Y - RadF - 1 >= 0 then
+              for X := 0 to BW - 1 do
+                  ColF[X] := ColF[X] - RingF[((Y - RadF - 1) mod NF) * BW + X];
+
+          { fine vertical: box8 for this row, over the strip only }
+          Lo := Y - RadF;
+          if Lo < 0 then
+              Lo := 0;
+          Hi := Y + RadF;
+          if Hi > H - 1 then
+              Hi := H - 1;
+          Inv := 1 / (Hi - Lo + 1);
+          for X := Xs to Xe do
+              Row8[X - Xa] := Round(ColF[X - Xa] * Inv);
+          for X := Xs to Xe do
+              Dst8[Y * W + X] := Row8[X - Xa];
+          { the halo columns are needed by the coarse pass below }
+          if Xa < Xs then
+              for X := Xa to Xs - 1 do
+                  Row8[X - Xa] := Round(ColF[X - Xa] * Inv);
+          if Xb > Xe then
+              for X := Xe + 1 to Xb do
+                  Row8[X - Xa] := Round(ColF[X - Xa] * Inv);
+
+          CoarseRow(Y);
+          for X := 0 to BWc - 1 do
+              ColC[X] := ColC[X] + RingC[(Y mod NC) * BWc + X];
+          if Y - 2 * RadC - 1 >= 0 then
+              for X := 0 to BWc - 1 do
+                  ColC[X] := ColC[X] - RingC[((Y - 2 * RadC - 1) mod NC) * BWc + X];
+
+          if Y >= RadC then
+            begin
+              Lo := Y - 2 * RadC;
+              if Lo < 0 then
+                  Lo := 0;
+              Inv := 1 / (Y - Lo + 1);
+              for X := Xs to Xe do
+                  Dst32[(Y - RadC) * W + X] := Round(ColC[X - Xs] * Inv);
+            end;
+        end;
+
+      { the last RadC rows have no new coarse row entering their window, and the
+        running sum still holds the row that has just left it, so drop one per
+        row here as well }
+      for Y := H - RadC to H - 1 do
+        begin
+          if Y < 0 then
+              Continue;
+          Lo := Y - RadC;
+          if Lo < 0 then
+              Lo := 0;
+          if Lo - 1 >= 0 then
+              for X := 0 to BWc - 1 do
+                  ColC[X] := ColC[X] - RingC[((Lo - 1) mod NC) * BWc + X];
+          Inv := 1 / (H - Lo);
+          for X := Xs to Xe do
+              Dst32[Y * W + X] := Round(ColC[X - Xs] * Inv);
+        end;
+  end;
+{$ENDIF}
 begin
   Halo := RadC + RadF + 2;
+{$IFDEF FPC}
+  FastRunBands(W, 1, 64, BandBoxMeansFused);
+{$ELSE}
   FastRunBands(W, 1, 64,
     procedure(P: Integer)
     var
@@ -1321,6 +1761,7 @@ begin
               Dst32[Y * W + X] := Round(ColC[X - Xs] * Inv);
         end;
     end);
+{$ENDIF}
 end;
 
 { the two entries the detector uses: from luma for the fine radius, from the fine
@@ -1367,6 +1808,9 @@ var
   Src: TArray<Byte>;
   P8a, P32a, P8b, P32b, Tmp, N8, N32: TArray<Word>;
   X, Y, I, N: Integer;
+  Sm: Int64;
+  Cnt2, Yy, Xx, Shown8, Shown32, Mn, Mx: Integer;
+  D8a, D8b, D32a, D32b, N8a, N8b, D: Integer;
   S: string;
 begin
   N := W * H;
@@ -1399,10 +1843,10 @@ begin
       for Y := 0 to H - 1 do
         for X := 0 to W - 1 do
           begin
-            var Sm: Int64 := 0;
-            var Cnt2 := 0;
-            for var Yy := Max(0, Y - FastFineRad) to Min(H - 1, Y + FastFineRad) do
-              for var Xx := Max(0, X - FastFineRad) to Min(W - 1, X + FastFineRad) do
+            Sm := 0;
+            Cnt2 := 0;
+            for Yy := Max(0, Y - FastFineRad) to Min(H - 1, Y + FastFineRad) do
+              for Xx := Max(0, X - FastFineRad) to Min(W - 1, X + FastFineRad) do
                 begin
                   Sm := Sm + Src[Yy * W + Xx];
                   Inc(Cnt2);
@@ -1412,10 +1856,10 @@ begin
       for Y := 0 to H - 1 do
         for X := 0 to W - 1 do
           begin
-            var Sm: Int64 := 0;
-            var Cnt2 := 0;
-            for var Yy := Max(0, Y - FastCoarseRad) to Min(H - 1, Y + FastCoarseRad) do
-              for var Xx := Max(0, X - FastCoarseRad) to Min(W - 1, X + FastCoarseRad) do
+            Sm := 0;
+            Cnt2 := 0;
+            for Yy := Max(0, Y - FastCoarseRad) to Min(H - 1, Y + FastCoarseRad) do
+              for Xx := Max(0, X - FastCoarseRad) to Min(W - 1, X + FastCoarseRad) do
                 begin
                   Sm := Sm + N8[Yy * W + Xx];
                   Inc(Cnt2);
@@ -1426,8 +1870,8 @@ begin
 
   Bad := 0;
   S := '';
-  var Shown8 := 0;
-  var Shown32 := 0;
+  Shown8 := 0;
+  Shown32 := 0;
   for I := 0 to N - 1 do
     begin
       if P8a[I] <> P8b[I] then
@@ -1456,9 +1900,9 @@ begin
   S := S + ' b8rows:';
   for Y := 0 to Min(H, 20) - 1 do
     begin
-      var Cnt2 := 0;
-      var Mn := W;
-      var Mx := -1;
+      Cnt2 := 0;
+      Mn := W;
+      Mx := -1;
       for X := 0 to W - 1 do
         if P8a[Y * W + X] <> P8b[Y * W + X] then
           begin
@@ -1472,14 +1916,14 @@ begin
 
   if N8 <> nil then
     begin
-      var D8a := 0;      var D8b := 0;
-      var D32a := 0;
-      var D32b := 0;
-      var N8a := 0;
-      var N8b := 0;
+      D8a := 0;      D8b := 0;
+      D32a := 0;
+      D32b := 0;
+      N8a := 0;
+      N8b := 0;
       for I := 0 to N - 1 do
         begin
-          var D := Abs(Integer(P8a[I]) - Integer(N8[I]));
+          D := Abs(Integer(P8a[I]) - Integer(N8[I]));
           if D > D8a then
             begin
               D8a := D;
@@ -1541,10 +1985,125 @@ var
   RowPtr: TArray<PByte>;
   HCS: array of TArray<Int32>;
   T: Integer;
+  TP: Double;
+  DX, DY, MX, MY, MI: Integer;
+  Rec: TFastCand;
   HS, NS: Integer;
   X0, Y0, X1, Y1: Integer;
   Peak: Single;
   Hot: Integer;
+{$IFDEF FPC}
+  procedure BandAnalysisLuma(T: Integer);
+    var
+      X, Y, SL, Base: Integer;
+      B: Byte;      RS: Int64;
+      RowB: PByte;
+      Bp: PByte;
+      CS: PInteger;
+    begin
+      if BandY[T] >= BandY[T + 1] then
+          Exit;
+      for Y := BandY[T] to BandY[T + 1] - 1 do
+        begin
+          SL := Y * 4 div H;
+          Base := SL * W;
+          RowB := RowPtr[Y];
+          Bp := @GLuma[Y * W];
+          CS := @HCS[T][0];          RS := 0;
+          for X := 0 to W - 1 do
+            begin
+              { TRColor is $AARRGGBB, so in memory the bytes run B,G,R,A: red
+                sits at offset 2.  Reading offset 0 gave the blue plane, which
+                looked right on a white photograph and lost every red-only
+                plant. }
+              B := RowB[X * SizeOf(TRColor) + 2];
+              Bp[X] := B;
+              CS[Base + X] := CS[Base + X] + B;
+              Inc(RS, B);
+            end;
+          GRowI[Y] := RS;
+        end;
+  end;
+  procedure BandAnalysisHist(T: Integer);
+    var
+      X, Y, P, B: Integer;
+      D1, D2: Int32;
+    begin
+      if BandY[T] >= BandY[T + 1] then
+          Exit;
+      FillChar(HF[T][0], 4096 * SizeOf(Integer), 0);
+      FillChar(HC[T][0], 4096 * SizeOf(Integer), 0);
+      Y := BandY[T];
+      while Y < BandY[T + 1] do
+        begin
+          P := Y * W;
+          X := 0;
+          while X < W do
+            begin
+              { the deviations stay in whole 1/65280 units and the bin is an exact
+                integer quotient, so no float rounding can move a sample over a bin
+                edge; the percentile the floor is read from lands where it did on
+                the four plane version }
+              D1 := Abs(GLuma[P] * 256 - Integer(GBox8[P]));
+              D2 := Abs(Integer(GBox8[P]) - Integer(GBox32[P]));
+              B := D1 * 4095 div 65280;
+              if B > 4095 then
+                  B := 4095;
+              Inc(HF[T][B]);
+              B := D2 * 4095 div 65280;
+              if B > 4095 then
+                  B := 4095;
+              Inc(HC[T][B]);
+              Inc(P, HS);
+              Inc(X, HS);
+            end;
+          Inc(Y, HS);
+        end;
+  end;
+  procedure BandAnalysisScan(T: Integer);
+    var
+      X, Y, P, CX, CY, Idx, H0: Integer;
+      D1, D2: Int32;
+      S, S1, S2: Single;
+    begin
+      H0 := 0;
+      if BandY[T] >= BandY[T + 1] then
+        begin
+          GHot[T] := 0;
+          Exit;
+        end;
+      for Y := BandY[T] to BandY[T + 1] - 1 do
+        begin
+          CY := Y div FastCell;
+          P := Y * W;
+          for X := 0 to W - 1 do
+            begin
+              D1 := Abs(GLuma[P] * 256 - Integer(GBox8[P]));
+              D2 := Abs(Integer(GBox8[P]) - Integer(GBox32[P]));
+              { a pixel is hot when either radius clears its own level: the score
+                being max(D1/levelF, D2/levelC) above one is the same statement in
+                whole units, and it costs two compares instead of two multiplies }
+              if (D1 >= GThrFI) or (D2 >= GThrCI) then
+                begin
+                  Inc(H0);
+                  CX := X div FastCell;
+                  Idx := CY * CW + CX;
+                  Inc(GCellCnt[Idx]);
+                  S1 := D1 / GThrFI;
+                  S2 := D2 / GThrCI;
+                  if S2 > S1 then
+                      S := S2
+                  else
+                      S := S1;
+                  if S > GCellMax[Idx] then
+                      GCellMax[Idx] := S;
+                end;
+              Inc(P);
+            end;
+        end;
+      GHot[T] := H0;
+  end;
+{$ENDIF}
 begin
   Cands := nil;
   FastHotPx := 0;
@@ -1603,6 +2162,9 @@ begin
       SetLength(HCS[T], 4 * W);
       FillChar(HCS[T][0], 4 * W * SizeOf(Int32), 0);
     end;
+{$IFDEF FPC}
+  FastRunBands(H, FastCell, 28, BandAnalysisLuma);
+{$ELSE}
   FastRunBands(H, FastCell, 28,
     procedure(T: Integer)
     var
@@ -1635,6 +2197,7 @@ begin
           GRowI[Y] := RS;
         end;
     end);
+{$ENDIF}
   for T := 0 to K - 1 do
     for Sl := 0 to 3 do
       begin
@@ -1651,7 +2214,7 @@ begin
 
   FastStreaks := nil;
   begin
-    var TP := FastNowMs;
+    TP := FastNowMs;
     { the floor is five per cent of full scale, thirteen grey levels.  Below
       that the profile is reading weave and vignetting, not a line: measured on
       plain white, the hole at 3686 leaves four 3.2 per cent shoulders in the
@@ -1725,6 +2288,9 @@ begin
   for Y := 0 to H - 1 do
       if Y mod HS = 0 then
           Inc(NS, (W + HS - 1) div HS);
+{$IFDEF FPC}
+  FastRunBands(H, FastCell, 28, BandAnalysisHist);
+{$ELSE}
   FastRunBands(H, FastCell, 28,
     procedure(T: Integer)
     var
@@ -1762,6 +2328,7 @@ begin
           Inc(Y, HS);
         end;
     end);
+{$ENDIF}
   FillChar(GHistF, SizeOf(GHistF), 0);
   FillChar(GHistC, SizeOf(GHistC), 0);
   for T := 0 to K - 1 do
@@ -1817,6 +2384,9 @@ begin
   GThrCI := Round(FastThrC * 65280);
   if GThrCI < 1 then
       GThrCI := 1;
+{$IFDEF FPC}
+  FastRunBands(H, FastCell, 28, BandAnalysisScan);
+{$ELSE}
   FastRunBands(H, FastCell, 28,
     procedure(T: Integer)
     var
@@ -1861,6 +2431,7 @@ begin
         end;
       GHot[T] := H0;
     end);
+{$ENDIF}
   FastHotPx := 0;
   for T := 0 to K - 1 do
       Inc(FastHotPx, GHot[T]);
@@ -1902,14 +2473,14 @@ begin
                 if NY * FastCell + FastCell - 1 > Y1 then Y1 := NY * FastCell + FastCell - 1;
                 if GCellMax[C] > Peak then Peak := GCellMax[C];
                 Hot := Hot + GCellCnt[C];
-                for var DX := -1 to 1 do
-                  for var DY := -1 to 1 do
+                for DX := -1 to 1 do
+                  for DY := -1 to 1 do
                     begin
-                      var MX := NX + DX;
-                      var MY := NY + DY;
+                      MX := NX + DX;
+                      MY := NY + DY;
                       if (MX < 0) or (MY < 0) or (MX >= CW) or (MY >= CH) then
                           Continue;
-                      var MI := MY * CW + MX;
+                      MI := MY * CW + MX;
                       if (GCellSeen[MI] = 0) and (GCellCnt[MI] >= FastCellMin) and
                          (GCellMax[MI] >= 1) then
                         begin
@@ -1942,7 +2513,6 @@ begin
                 Continue;
 
             SetLength(Cands, Length(Cands) + 1);
-            var Rec: TFastCand;
             Rec.X0 := X0;
             Rec.Y0 := Y0;
             Rec.X1 := X1;
@@ -2051,6 +2621,8 @@ var
   TK0, TK1: TArray<Integer>;
   NPad, NTiles: Integer;
   AccPx: Int64;
+  Sw: TFastCand;
+  Cx, Cy, Hw, Wc, NC, Core, Cc, Kx0, Kx1, Hh, NT, Tt, Yy0, Yy1: Integer;
 begin
   W := R.Width;
   H := R.Height;
@@ -2101,7 +2673,7 @@ begin
       for J := I + 1 to High(List) do
           if List[J].Peak > List[I].Peak then
             begin
-              var Sw := List[I];
+              Sw := List[I];
               List[I] := List[J];
               List[J] := Sw;
             end;
@@ -2126,9 +2698,9 @@ begin
       Y1 := Min(H - 1, Trunc(List[I].Y1) + FastT2Pad);
       if (X1 - X0 < FastT2Min) or (Y1 - Y0 < FastT2Min) then
         begin
-          var Cx := (X0 + X1) div 2;
-          var Cy := (Y0 + Y1) div 2;
-          var Hw := FastT2Min div 2;
+          Cx := (X0 + X1) div 2;
+          Cy := (Y0 + Y1) div 2;
+          Hw := FastT2Min div 2;
           X0 := Max(0, Cx - Hw);
           Y0 := Max(0, Cy - Hw);
           X1 := Min(W - 1, Cx + Hw);
@@ -2165,17 +2737,17 @@ begin
   SetLength(SK1, 0);
   for I := 0 to NPad - 1 do
     begin
-      var Wc := PX1[I] - PX0[I] + 1;
+      Wc := PX1[I] - PX0[I] + 1;
       if (FastT2TileCols > 0) and (Wc > FastT2TileCols) then
         begin
-          var NC := (Wc + FastT2TileCols - 1) div FastT2TileCols;
-          var Core := (Wc + NC - 1) div NC;
-          for var Cc := 0 to NC - 1 do
+          NC := (Wc + FastT2TileCols - 1) div FastT2TileCols;
+          Core := (Wc + NC - 1) div NC;
+          for Cc := 0 to NC - 1 do
             begin
-              var Kx0 := PX0[I] + Cc * Core;
+              Kx0 := PX0[I] + Cc * Core;
               if Kx0 > PX1[I] then
                   Break;
-              var Kx1 := Min(PX1[I], Kx0 + Core - 1);
+              Kx1 := Min(PX1[I], Kx0 + Core - 1);
               SetLength(SX0, Length(SX0) + 1);
               SetLength(SY0, Length(SY0) + 1);
               SetLength(SX1, Length(SX1) + 1);
@@ -2221,14 +2793,14 @@ begin
   SetLength(TK1, 0);
   for I := 0 to NPad - 1 do
     begin
-      var Hh := SY1[I] - SY0[I] + 1;
+      Hh := SY1[I] - SY0[I] + 1;
       if (FastT2TileRows > 0) and (Hh > FastT2TileRows + 2 * FastT2TileOver) then
         begin
-          var NT := (Hh + FastT2TileRows - 1) div FastT2TileRows;
-          for var Tt := 0 to NT - 1 do
+          NT := (Hh + FastT2TileRows - 1) div FastT2TileRows;
+          for Tt := 0 to NT - 1 do
             begin
-              var Yy0 := SY0[I] + Tt * FastT2TileRows;
-              var Yy1 := Min(SY1[I], SY0[I] + (Tt + 1) * FastT2TileRows - 1);
+              Yy0 := SY0[I] + Tt * FastT2TileRows;
+              Yy1 := Min(SY1[I], SY0[I] + (Tt + 1) * FastT2TileRows - 1);
               if Tt > 0 then
                   Yy0 := Max(SY0[I], Yy0 - FastT2TileOver);
               if Tt < NT - 1 then
@@ -2283,6 +2855,70 @@ end;
   each, map the hits back, drop the duplicates.  Nothing here touches the tier
   one planes, which is exactly why this half can run under the next frame's
   tier one - see FastPipelineRun. }
+{$IFDEF FPC}
+type
+  { FPC 3.2.2 has no TThread.CreateAnonymousThread; this worker keeps the
+    per-crop arrays in fields so the shared capture semantics stay intact. }
+  PFabReport = ^TFabReport;
+  TFastCropThread = class(TThread)
+  private
+    FIdx, FWCrop: Integer;
+    FK: Single;
+    FCrop: TArray<TMRaster>;
+    FCropRep: TArray<TFabReport>;
+    FCropOk: TArray<Boolean>;
+  public
+    constructor Create(const AIdx, AWCrop: Integer; const AK: Single;
+      const ACrop: TArray<TMRaster>; const ACropRep: TArray<TFabReport>;
+      const ACropOk: TArray<Boolean>);
+  protected
+    procedure Execute; override;
+  end;
+
+constructor TFastCropThread.Create(const AIdx, AWCrop: Integer; const AK: Single;
+  const ACrop: TArray<TMRaster>; const ACropRep: TArray<TFabReport>;
+  const ACropOk: TArray<Boolean>);
+begin
+  inherited Create(True);
+  FreeOnTerminate := False;
+  FIdx := AIdx;
+  FWCrop := AWCrop;
+  FK := AK;
+  FCrop := ACrop;
+  FCropRep := ACropRep;
+  FCropOk := ACropOk;
+end;
+
+procedure TFastCropThread.Execute;
+var
+  Tc: Double;
+begin
+  { a crop gets its own pool, because the pool is a threadvar: four crops at
+    three workers each fill sixteen cores without any of them knowing about
+    the others }
+  if FWCrop > 0 then
+      ParStartHere(FWCrop);
+  Tc := FastNowMs;
+  try
+    try
+      FabricAnalyze(FCrop[FIdx], FCropRep[FIdx], FK);
+      FCropOk[FIdx] := True;
+    except
+      on E: Exception do
+        begin
+          FCropRep[FIdx].Ok := False;
+          FCropRep[FIdx].Why := E.ClassName + ': ' + E.Message;
+          FCropRep[FIdx].Hits := nil;
+        end;
+    end;
+  finally
+    CropLogMs(FIdx, FastNowMs - Tc);
+    if FWCrop > 0 then
+        ParStopHere;
+  end;
+end;
+{$ENDIF}
+
 function FastExecute(const R: TMRaster; const Rects: TArray<TFastRect>;
   const K: Single; out Rep: TFabReport; out Ms: Double): Boolean;
 var
@@ -2296,9 +2932,18 @@ var
   CropRep: array of TFabReport;
   CropOk: TArray<Boolean>;
   WCrop: Integer;
+  { Worker handles for the per-crop thread path. Declared here instead of as
+    an inline `var` because Delphi 10.4 rejects the anonymous `array of`
+    type syntax inside an inline declaration. }
+  Th: array of TThread;
+  CWc, CHc, Yy, Xx, Q: Integer;
+  Src, Dst: PRColorArray;
 
   function CropThread(const Idx: Integer): TThread;
   begin
+{$IFDEF FPC}
+    Result := TFastCropThread.Create(Idx, WCrop, K, Crop, CropRep, CropOk);
+{$ELSE}
     Result := TThread.CreateAnonymousThread(
       procedure
       var
@@ -2329,8 +2974,33 @@ var
         end;
       end);
     Result.FreeOnTerminate := False;
+{$ENDIF}
   end;
 
+{$IFDEF FPC}
+  procedure BandExecuteCrops(P: Integer);
+      var
+        I2: Integer;
+      Tc: Double;
+      begin
+        for I2 := GBandLo[P] to GBandLo[P + 1] - 1 do
+          begin
+            Tc := FastNowMs;
+            try
+              FabricAnalyze(Crop[I2], CropRep[I2], K);
+              CropOk[I2] := True;
+            except
+              on E: Exception do
+                begin
+                  CropRep[I2].Ok := False;
+                  CropRep[I2].Why := E.ClassName + ': ' + E.Message;
+                  CropRep[I2].Hits := nil;
+                end;
+            end;
+            CropLogMs(I2, FastNowMs - Tc);
+          end;
+  end;
+{$ENDIF}
 begin
   Rep.Hits := nil;
   Rep.Ok := True;
@@ -2376,8 +3046,8 @@ begin
       Y0 := Rects[I].Y0;
       CropX[I] := X0;
       CropY[I] := Y0;
-      var CWc := Rects[I].X1 - X0 + 1;
-      var CHc := Rects[I].Y1 - Y0 + 1;
+      CWc := Rects[I].X1 - X0 + 1;
+      CHc := Rects[I].Y1 - Y0 + 1;
       Crop[I] := NewRaster;
       Crop[I].SetSize(CWc, CHc, TRColor($FF000000));
       GCropSec.Enter;
@@ -2388,13 +3058,13 @@ begin
       finally
         GCropSec.Leave;
       end;
-      for var Yy := 0 to CHc - 1 do
+      for Yy := 0 to CHc - 1 do
         begin
-          var Src := R.ScanLine[Y0 + Yy];
-          var Dst := Crop[I].ScanLine[Yy];
+          Src := R.ScanLine[Y0 + Yy];
+          Dst := Crop[I].ScanLine[Yy];
           { channel for channel the same as the old three property writes: the
             three colour bytes copied, alpha forced opaque }
-          for var Xx := 0 to CWc - 1 do
+          for Xx := 0 to CWc - 1 do
               Dst^[Xx] := (Src^[X0 + Xx] and $00FFFFFF) or $FF000000;
         end;
       CropRep[I].Ok := True;
@@ -2414,7 +3084,6 @@ begin
     have read the last value. }
   if NTiles <= 32 then
     begin
-      var Th: array of TThread;
       SetLength(Th, NTiles);
       for I := 0 to NTiles - 1 do
         begin
@@ -2428,6 +3097,9 @@ begin
         end;
     end
   else
+{$IFDEF FPC}
+    FastRunBands(NTiles, 1, 1, BandExecuteCrops);
+{$ELSE}
     FastRunBands(NTiles, 1, 1,
       procedure(P: Integer)
       var
@@ -2450,6 +3122,7 @@ begin
             CropLogMs(I2, FastNowMs - Tc);
           end;
       end);
+{$ENDIF}
   for I := 0 to NTiles - 1 do
     begin
       if (not CropOk[I]) or (not CropRep[I].Ok) then
@@ -2489,7 +3162,7 @@ begin
               Continue;
             end;
           Dup := False;
-          for var Q := 0 to High(All) do
+          for Q := 0 to High(All) do
               if (All[Q].Family = One.Family) and
                  (Abs(All[Q].Cx - One.Cx) < 12) and
                  (Abs(All[Q].Cy - One.Cy) < 12) then
@@ -2559,6 +3232,49 @@ end;
   is what a bench can do and what a line does with consecutive bands.  Crops
   beyond 32 per frame use a shared band table and cannot run concurrently, so
   depth above one expects at most 32 crops. }
+{$IFDEF FPC}
+type
+  { FPC counterpart of the inline MakeExec thread: it stores the frame's
+    raster, rectangles and output pointers, so each in-flight frame writes its
+    own report slot without sharing a captured loop variable. }
+  TFastPipelineExecThread = class(TThread)
+  private
+    FR: TMRaster;
+    FRc: TArray<TFastRect>;
+    FK: Single;
+    FRep: PFabReport;
+    FMs2, FFin: PDouble;
+  public
+    constructor Create(const AR: TMRaster; const ARc: TArray<TFastRect>;
+      const AK: Single; const ARep: PFabReport; const AMs2, AFin: PDouble);
+  protected
+    procedure Execute; override;
+  end;
+
+constructor TFastPipelineExecThread.Create(const AR: TMRaster;
+  const ARc: TArray<TFastRect>; const AK: Single; const ARep: PFabReport;
+  const AMs2, AFin: PDouble);
+begin
+  inherited Create(True);
+  FreeOnTerminate := False;
+  FR := AR;
+  FRc := ARc;
+  FK := AK;
+  FRep := ARep;
+  FMs2 := AMs2;
+  FFin := AFin;
+end;
+
+procedure TFastPipelineExecThread.Execute;
+var
+  Ms: Double;
+begin
+  FastExecute(FR, FRc, FK, FRep^, Ms);
+  FMs2^ := Ms;
+  FFin^ := FastNowMs;
+end;
+{$ENDIF}
+
 function FastPipelineRun(const R: TMRaster; const K: Single; const Frames: Integer;
   out Rep: TFabReport; out MsPerFrame: Double; out MsPlan, MsExec: Double): Integer;
 var
@@ -2574,6 +3290,9 @@ var
     read the last frame's number.  Same trap as CropThread below. }
   function MakeExec(const Idx: Integer; const Rc: TArray<TFastRect>): TThread;
   begin
+{$IFDEF FPC}
+    Result := TFastPipelineExecThread.Create(R, Rc, K, @Reps[Idx], @Ms2[Idx], @Fin[Idx]);
+{$ELSE}
     Result := TThread.CreateAnonymousThread(
       procedure
       var
@@ -2586,6 +3305,7 @@ var
         Fin[Idx] := FastNowMs;
       end);
     Result.FreeOnTerminate := False;
+{$ENDIF}
   end;
 begin
   Rep.Hits := nil;
@@ -2758,6 +3478,7 @@ function FastBuildBand(const Base: TMRaster; const W, H: Integer): TMRaster;
 
 var
   X, Y, Sx, Sy: Integer;
+  Lx, Ly: Integer;
   Work: TMRaster;
 begin
   Work := NewRaster;
@@ -2811,7 +3532,7 @@ begin
     across the full width.  Both are what an inspector marks most often, and
     neither is a blob. }
   FastLineCount := 2;
-  var Lx := W * 13 div 20;
+  Lx := W * 13 div 20;
   for Y := 0 to H - 1 do
     for X := Lx - 1 to Lx + 1 do
         Result.PixelRed[X, Y] := Round(Result.PixelRed[X, Y] * 0.72);
@@ -2819,7 +3540,7 @@ begin
   FastLineTruth[0].Pos := Lx;
   FastLineTruth[0].Width := 3;
 
-  var Ly := H - 18;
+  Ly := H - 18;
   for Y := Ly to Ly + 3 do
     for X := 0 to W - 1 do
         Result.PixelRed[X, Y] := Round(Result.PixelRed[X, Y] * 0.80);
@@ -2846,11 +3567,11 @@ end;
 
 function FastCovered(const Rep: TFabReport): Integer;
 var
-  I: Integer;
+  I, K: Integer;
 begin
   Result := 0;
   for I := 0 to BandTruthCount - 1 do
-      for var K := 0 to High(Rep.Hits) do
+      for K := 0 to High(Rep.Hits) do
           if (Rep.Hits[K].Family = BandTruth[I].Family) and
              (Abs(Rep.Hits[K].Cx - BandTruth[I].X) <= BandTruth[I].R + 24) and
              (Abs(Rep.Hits[K].Cy - BandTruth[I].Y) <= BandTruth[I].R + 24) then
@@ -2883,8 +3604,13 @@ initialization
     bound, not bus bound, so folding four passes into one sweep buys nothing and
     the halo recompute costs more than it saves.  Kept behind FASTFUSE=1 for the
     record; the four pass path is the one the numbers come from. }
+{$IFDEF FPC}
+  FastFuse := SysUtils.GetEnvironmentVariable('FASTFUSE') = '1';
+  FastVRing := SysUtils.GetEnvironmentVariable('FASTRING') = '1';
+{$ELSE}
   FastFuse := GetEnvironmentVariable('FASTFUSE') = '1';
   FastVRing := GetEnvironmentVariable('FASTRING') = '1';
+{$ENDIF}
   GCropSec := TCriticalSection.Create;
   GFastBandSec := TCriticalSection.Create;
 

@@ -1342,7 +1342,7 @@ begin
   Result := Abs(A - B) <= MTEpsilon * MTMaximum(1.0, Abs(A), Abs(B));
 end;
 
-function MTLessOrEqual(const A, B: Double): Boolean; inline;
+function MTLessOrEqual(const A, B: Double): Boolean;
 begin
   Result := (A < B) or MTAlmostEqual(A, B);
 end;
@@ -1377,15 +1377,26 @@ end;
 
 function MTIsAngleBetweenNonReflex(const Angle1, Angle2, Angle3: Double):
   Boolean;
+var
+  UpperHalf, LowerHalf: Boolean;
 begin
   if Abs(Angle2 - Angle3) > 180.0 then
     begin
+      // FPC 3.2.2 i386 hit Internal error 200501161 on the nested inline
+      // boolean expression below; splitting it into explicit temporaries
+      // keeps the original predicate identical and compile-safe on Win32.
       if Angle2 > Angle3 then
-          Result := ((Angle2 < Angle1) and MTLessOrEqual(Angle1, 360.0)) or
-            (MTLessOrEqual(0.0, Angle1) and (Angle1 < Angle3))
+        begin
+          UpperHalf := (Angle2 < Angle1) and MTLessOrEqual(Angle1, 360.0);
+          LowerHalf := MTLessOrEqual(0.0, Angle1) and (Angle1 < Angle3);
+          Result := UpperHalf or LowerHalf;
+        end
       else
-          Result := ((Angle3 < Angle1) and MTLessOrEqual(Angle1, 360.0)) or
-            (MTLessOrEqual(0.0, Angle1) and (Angle1 < Angle2));
+        begin
+          UpperHalf := (Angle3 < Angle1) and MTLessOrEqual(Angle1, 360.0);
+          LowerHalf := MTLessOrEqual(0.0, Angle1) and (Angle1 < Angle2);
+          Result := UpperHalf or LowerHalf;
+        end;
     end
   else
       Result := MTIsAngleBetween(Angle1, Angle2, Angle3);
